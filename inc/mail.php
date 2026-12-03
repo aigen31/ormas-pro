@@ -56,16 +56,33 @@ function ormas_reject_custom_form()
  */
 function ormas_send_mail($to, $subject, $message, $headers = [], $attachments = [])
 {
-  for ($attempt = 1; $attempt <= 3; $attempt++) {
+  // Почтовый сервер считает соединения с одного IP: при нескольких
+  // одновременных заявках Exim отвечает 421 Too many concurrent SMTP
+  // connections. Отправляем строго по одному: общий flock на все воркеры.
+  $lock_file = trailingslashit(wp_upload_dir()['basedir']) . '.ormas-mail.lock';
+  $lock = @fopen($lock_file, 'c');
+  if ($lock) {
+    @flock($lock, LOCK_EX);
+  }
+
+  $delays = [1, 3, 5];
+  $sent = false;
+  for ($attempt = 1; $attempt <= 4; $attempt++) {
     if (wp_mail($to, $subject, $message, $headers, $attachments)) {
-      return true;
+      $sent = true;
+      break;
     }
     error_log('[ormas] wp_mail attempt ' . $attempt . ' failed');
-    if ($attempt < 3) {
-      usleep(800000);
+    if ($attempt < 4) {
+      sleep($delays[$attempt - 1]);
     }
   }
-  return false;
+
+  if ($lock) {
+    @flock($lock, LOCK_UN);
+    @fclose($lock);
+  }
+  return $sent;
 }
 
 function ormas_is_valid_form_name($value)
