@@ -140,3 +140,13 @@ error; and verify connectivity from the server:
 ```bash
 openssl s_client -connect mail.ormas.pro:587 -starttls smtp -quiet </dev/null
 ```
+
+Troubleshooting «Произошла ошибка при отправке»:
+
+- `[ormas] wp_mail error: ...` in the nginx/PHP error log contains the SMTP reason.
+- `421 Too many concurrent SMTP connections` means the shared Exim host limits
+  connections per source IP: the site serializes all SMTP sends with a `flock`
+  (`.ormas-mail.lock` in uploads) and retries up to 4 times (1s/3s/5s backoff).
+  The form may take a few seconds under load but succeeds instead of failing.
+- A single hard failure (>~20s) is still reported to the user — check whether the
+  mail host blocks the server IP and whether `mail.ormas.pro:587` answers at all.
