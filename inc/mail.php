@@ -50,6 +50,24 @@ function ormas_reject_custom_form()
   exit;
 }
 
+/**
+ * Отправка письма с повторами: SMTP-сервер изредка рвёт соединение под нагрузкой,
+ * и один повтор спасает заявку от «Произошла ошибка при отправке».
+ */
+function ormas_send_mail($to, $subject, $message, $headers = [], $attachments = [])
+{
+  for ($attempt = 1; $attempt <= 3; $attempt++) {
+    if (wp_mail($to, $subject, $message, $headers, $attachments)) {
+      return true;
+    }
+    error_log('[ormas] wp_mail attempt ' . $attempt . ' failed');
+    if ($attempt < 3) {
+      usleep(800000);
+    }
+  }
+  return false;
+}
+
 function ormas_is_valid_form_name($value)
 {
   if (!is_string($value)) {
@@ -183,7 +201,7 @@ function ormas_handle_custom_form()
       $body .= $field . ': ' . $value . '<br>';
     }
   }
-  $mail = wp_mail(SMTP_TO_EMAIL, $subject, $body, $headers);
+  $mail = ormas_send_mail(SMTP_TO_EMAIL, $subject, $body, $headers);
   if (!$mail) {
     // Не делать вид, что заявка принята, если письмо не ушло.
     error_log('[ormas] wp_mail failed for form "' . sanitize_text_field($_POST['type'] ?? '') . '"');
@@ -234,13 +252,15 @@ function ormas_handle_custom_form()
       $mail_body = '' !== $mail_text
         ? wp_kses_post($mail_text)
         : nl2br(esc_html((string) ($_POST['materials__text-mail'] ?? '')));
-      wp_mail(
+      if (! ormas_send_mail(
         sanitize_email($_POST['email_to']),
         '' !== $mail_title ? $mail_title : sanitize_text_field($_POST['materials__mail-title'] ?? ''),
         $mail_body,
         $headers,
         $attachments
-      );
+      )) {
+        error_log('[ormas] material delivery failed for post ' . (int) $post_id);
+      }
 
       echo json_encode($mail);
 
