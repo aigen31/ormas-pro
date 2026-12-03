@@ -1,6 +1,14 @@
 <?php
 
 add_action('phpmailer_init', 'ormas_phpmailer_init');
+
+// Диагностика: в error_log попадает реальная причина сбоя SMTP, а не просто факт.
+add_action('wp_mail_failed', function ($error) {
+  if (is_wp_error($error)) {
+    error_log('[ormas] wp_mail error: ' . $error->get_error_message());
+  }
+});
+
 function ormas_phpmailer_init($phpmailer)
 {
   $phpmailer->IsSMTP();
@@ -10,6 +18,10 @@ function ormas_phpmailer_init($phpmailer)
   $phpmailer->SMTPAuth   = SMTP_AUTH;
   $phpmailer->SMTPSecure = SMTP_SECURE;
   $phpmailer->Port       = SMTP_PORT;
+  // Не подвешивать PHP-воркер, если SMTP-сервер недоступен: иначе FPM убивает
+  // запрос по таймауту и форма получает 502 вместо внятного ответа.
+  $phpmailer->Timeout = 15;
+  $phpmailer->SMTPAutoTLS = true;
   $phpmailer->isHTML(true);
 
   // Почтовый сервер (mail.ormas.pro) отдаёт самоподписанный сертификат

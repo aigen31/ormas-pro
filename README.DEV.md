@@ -120,3 +120,23 @@ What `prod-deploy` does on the server:
 
 Code rollback does **not** roll back applied DB migrations — migrations must therefore be
 idempotent/forward-only (see `db/migrations/README.md`).
+
+## Production mail (forms)
+
+Form notifications are sent through the SMTP server with the settings from
+`wp-config.php` on the server (`SMTP_*` constants). The working combination is:
+
+- host `mail.ormas.pro`
+- **port `587` with STARTTLS (`SMTP_SECURE = 'tls'`)**
+- port `465` does **not** speak TLS on the current mail host (`wrong version number`),
+  so `ssl`/465 makes `wp_mail()` fail and forms reply «Произошла ошибка при отправке».
+- the certificate is self-signed (`CN=isp30.adminvps.net`), so `inc/mail.php`
+  disables peer verification for SMTP.
+
+If forms start failing again, check `wp-content` error log for
+`[ormas] wp_mail failed` / `[ormas] wp_mail error:` lines — they contain the SMTP
+error; and verify connectivity from the server:
+
+```bash
+openssl s_client -connect mail.ormas.pro:587 -starttls smtp -quiet </dev/null
+```
