@@ -5,3 +5,4 @@ node_modules
 .migration/
 .agents/
 .deploy-tmp/
+.ssh/

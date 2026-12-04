@@ -90,12 +90,24 @@ make seed
 Production runs on an aaPanel server: WordPress at `/www/wwwroot/ormas.pro`, the theme is a
 git clone at `wp-content/themes/ormas-pro` tracking `master` on GitHub.
 
-Credentials are intentionally **not** stored in the repo. Pass one of:
+Access is **ssh-key based** — no root password is used for regular deploys.
+
+The deploy key lives outside git: `~/.ssh/ormas_prod` (preferred) or
+`<repo>/.ssh/ormas_prod` (gitignored). The helper picks it up automatically;
+`PROD_SSH_KEY=/path/to/key` overrides it.
+
+One-time bootstrap on a new machine (the only step that needs the server password,
+and only to append the public key to `/root/.ssh/authorized_keys`):
 
 ```bash
-export PROD_SSH_PASS='...'        # password (temporary askpass helper is created)
-export PROD_SSH_KEY=~/.ssh/key    # or an ssh key
+make prod-key-gen                                  # create ~/.ssh/ormas_prod (no passphrase)
+PROD_SSH_PASS='...' make prod-key-install          # install the public key once
+make prod-status                                   # from now on: key only, no password
 ```
+
+If `~/.ssh` is not writable, the key is stored in `<repo>/.ssh/ormas_prod`
+(`.ssh/` is in `.gitignore`). `PROD_SSH_PASS` remains supported only as a
+legacy fallback and for `install-key`.
 
 Commands (all go through `bin/prod-deploy.sh`):
 
