@@ -57,6 +57,46 @@ function ormasOverlayBuild() {
 	return el;
 }
 
+/* Высота по getBoundingClientRect() — это border-box. Если у элемента
+   content-box, CSS height нужно уменьшить на padding и border, иначе элемент
+   станет выше и форма/контейнер прыгнет в момент отправки. */
+function ormasOverlayBoxHeight(el) {
+	var rect = el.getBoundingClientRect();
+	var computed = getComputedStyle(el);
+	var height = rect.height;
+
+	if (computed.boxSizing !== 'border-box') {
+		height -= (parseFloat(computed.paddingTop) || 0);
+		height -= (parseFloat(computed.paddingBottom) || 0);
+		height -= (parseFloat(computed.borderTopWidth) || 0);
+		height -= (parseFloat(computed.borderBottomWidth) || 0);
+	}
+
+	return Math.max(0, Math.round(height));
+}
+
+function ormasOverlayLockHeight(el) {
+	if (!el) return null;
+	return {
+		el: el,
+		height: ormasOverlayBoxHeight(el),
+		prevHeight: el.style.height,
+		prevMinHeight: el.style.minHeight
+	};
+}
+
+function ormasOverlayApplyHeightLock(lock) {
+	if (!lock || !lock.el) return;
+	lock.el.style.setProperty('height', lock.height + 'px', 'important');
+	lock.el.style.setProperty('min-height', lock.height + 'px', 'important');
+}
+
+function ormasOverlayUnlockHeight(lock) {
+	if (!lock || !lock.el) return;
+	lock.el.style.height = lock.prevHeight;
+	lock.el.style.minHeight = lock.prevMinHeight;
+}
+
 /* Пока идёт отправка, фиксируем размеры формы, чтобы обработчик не «схлопнул» её
    и страница не прыгала под оверлеем. Сами элементы формы не скрываем. */
 function ormasOverlayLockForm(form) {
@@ -66,7 +106,7 @@ function ormasOverlayLockForm(form) {
 	var rect = form.getBoundingClientRect();
 	var state = {
 		display: (!computed.display || computed.display === 'none') ? 'block' : computed.display,
-		height: Math.round(rect.height),
+		height: ormasOverlayBoxHeight(form),
 		prevInlineDisplay: form.style.display,
 		prevInlineMinHeight: form.style.minHeight,
 		prevInlineHeight: form.style.height,
@@ -262,6 +302,7 @@ function ormasOverlayStart(form, snapshot) {
 	var container = ormasOverlayGetContainer(form);
 	var containerPositionStatic = false;
 	var prevContainerPosition = null;
+	var containerHeightLock = null;
 
 	if (container) {
 		prevContainerPosition = container.style.position;
@@ -284,6 +325,13 @@ function ormasOverlayStart(form, snapshot) {
 	form.setAttribute('aria-busy', 'true');
 	ormasOverlayLockForm(form);
 
+	// Контейнер тоже фиксируем по высоте: обработчики скрывают заголовок/текст/форму,
+	// и без этого контейнер скачет в момент отправки.
+	if (container && container !== form) {
+		containerHeightLock = ormasOverlayLockHeight(container);
+		ormasOverlayApplyHeightLock(containerHeightLock);
+	}
+
 	var popup = form.closest ? form.closest('.poopup') : null;
 	if (popup) {
 		popup.classList.add('ormas-popup-overlay-active');
@@ -294,6 +342,7 @@ function ormasOverlayStart(form, snapshot) {
 		form: form,
 		snapshot: snapshot || null,
 		container: container,
+		containerHeightLock: containerHeightLock,
 		containerPositionStatic: containerPositionStatic,
 		prevContainerPosition: prevContainerPosition,
 		popup: popup,
@@ -374,6 +423,10 @@ function ormasOverlayClose() {
 	if (state.form) {
 		state.form.classList.remove('ormas-form--overlay');
 		ormasOverlayUnlockForm(state.form);
+	}
+
+	if (state.containerHeightLock) {
+		ormasOverlayUnlockHeight(state.containerHeightLock);
 	}
 
 	if (state.container && state.containerPositionStatic) {
