@@ -164,22 +164,24 @@ function ormasOverlaySnapshot(form) {
 	};
 }
 
-function ormasOverlayRestoreContent(form, snapshot) {
+function ormasOverlayRestoreContent(form, snapshot, skipFieldValues) {
 	if (!form || !snapshot) return;
 
 	if (form.classList.contains('consultation-hide')) form.classList.remove('consultation-hide');
 	if (form.classList.contains('hidden')) form.classList.remove('hidden');
 
-	snapshot.fields.forEach(function (saved) {
-		var field = saved.el;
-		if (!field || !document.contains(field)) return;
-		if (saved.type === 'checkbox' || saved.type === 'radio') {
-			field.checked = saved.checked;
-		} else {
-			field.value = saved.value;
-		}
-		field.disabled = saved.disabled;
-	});
+	if (!skipFieldValues) {
+		snapshot.fields.forEach(function (saved) {
+			var field = saved.el;
+			if (!field || !document.contains(field)) return;
+			if (saved.type === 'checkbox' || saved.type === 'radio') {
+				field.checked = saved.checked;
+			} else {
+				field.value = saved.value;
+			}
+			field.disabled = saved.disabled;
+		});
+	}
 
 	snapshot.related.forEach(function (saved) {
 		if (saved.el && document.contains(saved.el)) {
@@ -189,6 +191,23 @@ function ormasOverlayRestoreContent(form, snapshot) {
 
 	var keepOverlayClass = form.classList.contains('ormas-form--overlay') ? ' ormas-form--overlay' : '';
 	form.className = snapshot.formClassName + keepOverlayClass;
+}
+
+/* После успешной отправки очищаем только пользовательские поля:
+   скрытые action/nonce/type/title остаются для следующей заявки. */
+function ormasOverlayClearFields(form) {
+	if (!form) return;
+	form.querySelectorAll('input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]), textarea, select').forEach(function (field) {
+		if (field.tagName === 'SELECT') {
+			field.selectedIndex = 0;
+			return;
+		}
+		if (field.type === 'checkbox' || field.type === 'radio') {
+			field.checked = false;
+			return;
+		}
+		field.value = '';
+	});
 }
 
 /* Оверлей накрывает контейнер формы (тёмную панель консультации, колонку
@@ -317,6 +336,11 @@ function ormasOverlayShowResult(ok) {
 
 	ormasOverlayCleanupLegacy(state.form);
 	ormasOverlayRestoreContent(state.form, state.snapshot);
+
+	if (ok) {
+		state.fieldsCleared = true;
+		ormasOverlayClearFields(state.form);
+	}
 }
 
 function ormasOverlayResult(form, ok) {
@@ -336,7 +360,7 @@ function ormasOverlayClose() {
 
 	if (state.doneTimer) clearTimeout(state.doneTimer);
 	ormasOverlayCleanupLegacy(state.form);
-	ormasOverlayRestoreContent(state.form, state.snapshot);
+	ormasOverlayRestoreContent(state.form, state.snapshot, state.fieldsCleared);
 
 	if (state.el && state.el.parentNode) {
 		state.el.remove();
