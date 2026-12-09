@@ -508,13 +508,16 @@ jQuery(document).ready(function ($) {
 			var originalSuccess = settings.success;
 			var originalError = settings.error;
 
+			// jQuery клонирует settings, поэтому флаг на исходном объекте в success
+			// не виден. Проверяем глобальное состояние оверлея: пока он есть,
+			// старые попапы обработчиков не показываем (иначе они сдвигают форму).
 			settings.success = function () {
-				if (!settings.ormasOverlayActive && typeof originalSuccess === 'function') {
+				if (!ormasFormOverlayState && typeof originalSuccess === 'function') {
 					originalSuccess.apply(this, arguments);
 				}
 			};
 			settings.error = function () {
-				if (!settings.ormasOverlayActive && typeof originalError === 'function') {
+				if (!ormasFormOverlayState && typeof originalError === 'function') {
 					originalError.apply(this, arguments);
 				}
 			};
