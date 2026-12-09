@@ -24,11 +24,57 @@ function ormasFormData(form) {
 }
 
 /* Прогресс отправки: поля скрываются (место сохраняется), по центру — спиннер. */
+function ormasFormFinish(form) {
+	if (!form || !form._ormasSendingState) return;
+	var state = form._ormasSendingState;
+	if (state.doneTimer) return;
+	var left = Math.max(0, state.minDuration - (Date.now() - state.startedAt));
+	state.doneTimer = setTimeout(function () {
+		ormasFormSending(form, false);
+	}, left);
+}
+
 function ormasFormSending(form, active) {
 	if (!form || !form.classList) return;
 	var progress = form.querySelector(':scope > .ormas-form__progress');
 
 	if (active) {
+		// Многие обработчики сразу скрывают форму после старта AJAX (display:none),
+		// из-за чего спиннер был не виден. Пока идёт отправка, держим форму
+		// видимой (поля скрыты через visibility), а после ответа возвращаем
+		// обработчику его состояние.
+		if (!form._ormasSendingState) {
+			var computedDisplay = getComputedStyle(form).display;
+			form._ormasSendingState = {
+				prevInlineDisplay: form.style.display,
+				display: (!computedDisplay || computedDisplay === 'none') ? 'block' : computedDisplay,
+				handlerInline: null,
+				startedAt: Date.now(),
+				minDuration: 700,
+				timer: null,
+				observer: null,
+				doneTimer: null
+			};
+			var state = form._ormasSendingState;
+			form.style.setProperty('display', state.display, 'important');
+
+			var enforceFormVisible = function () {
+				if (!form.classList.contains('ormas-form--sending')) return;
+				if (getComputedStyle(form).display === 'none') {
+					if (form.style.display === 'none') {
+						state.handlerInline = 'none';
+					}
+					form.style.setProperty('display', state.display, 'important');
+				}
+			};
+
+			state.timer = setInterval(enforceFormVisible, 50);
+			if (window.MutationObserver) {
+				state.observer = new MutationObserver(enforceFormVisible);
+				state.observer.observe(form, { attributes: true, attributeFilter: ['style', 'class'] });
+			}
+		}
+
 		if (!progress) {
 			progress = document.createElement('div');
 			progress.className = 'ormas-form__progress';
@@ -48,6 +94,20 @@ function ormasFormSending(form, active) {
 
 	form.classList.remove('ormas-form--sending');
 	form.removeAttribute('aria-busy');
+
+	var state = form._ormasSendingState;
+	if (state) {
+		if (state.timer) clearInterval(state.timer);
+		if (state.observer) state.observer.disconnect();
+		if (state.doneTimer) clearTimeout(state.doneTimer);
+		if (state.handlerInline === 'none') {
+			form.style.display = 'none';
+		} else {
+			form.style.display = state.prevInlineDisplay;
+		}
+		delete form._ormasSendingState;
+	}
+
 	if (progress && progress.parentNode) {
 		progress.parentNode.removeChild(progress);
 	}
@@ -94,7 +154,7 @@ jQuery(document).ready(function ($) {
 
 	$(document).on('ajaxComplete', function (event, xhr, settings) {
 		if (settings && settings.ormasForm) {
-			ormasFormSending(settings.ormasForm, false);
+			ormasFormFinish(settings.ormasForm);
 			settings.ormasForm = null;
 		}
 	});

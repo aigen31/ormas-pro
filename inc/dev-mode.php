@@ -20,7 +20,15 @@ function ormas_forms_dev_mode()
     return false;
   }
 
-  return current_user_can('manage_options');
+  // Администратор всегда может проверять формы без капчи.
+  if (current_user_can('manage_options')) {
+    return true;
+  }
+
+  // На тестовом/локальном окружении режим действует для всех посетителей
+  // (удобно проверять формы в инкогнито). На проде — только для админов.
+  $environment = function_exists('wp_get_environment_type') ? wp_get_environment_type() : 'production';
+  return 'production' !== $environment;
 }
 
 /**

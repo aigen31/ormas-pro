@@ -144,7 +144,9 @@ function ormas_handle_custom_form()
   }
 
   // Анти-флуд: не более 5 отправок с одного IP за 15 минут.
-  if (!ormas_form_rate_limit_hit('form', 5, 15 * MINUTE_IN_SECONDS)) {
+  // В dev-режиме проверки форм лимит не мешает тестировать отправку подряд.
+  $dev_mode = function_exists('ormas_forms_dev_mode') && ormas_forms_dev_mode();
+  if (! $dev_mode && !ormas_form_rate_limit_hit('form', 5, 15 * MINUTE_IN_SECONDS)) {
     status_header(429);
     header('Retry-After: 900');
     echo wp_json_encode(false);
