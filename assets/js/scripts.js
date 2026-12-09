@@ -33,17 +33,16 @@ function ormasOverlayBuild() {
 	el.setAttribute('aria-modal', 'true');
 	el.setAttribute('aria-live', 'polite');
 	el.innerHTML =
-		'<div class="ormas-form-overlay__panel" tabindex="-1">' +
-			'<button type="button" class="ormas-form-overlay__close" aria-label="Закрыть" hidden>' +
-				'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>' +
-			'</button>' +
+		'<button type="button" class="ormas-form-overlay__close" aria-label="Закрыть" hidden>' +
+			'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>' +
+		'</button>' +
+		'<div class="ormas-form-overlay__content">' +
 			'<div class="ormas-form-overlay__spinner" aria-hidden="true">' +
 				'<svg class="ormas-spinner" viewBox="0 0 50 50">' +
 					'<circle class="ormas-spinner__track" cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="4"/>' +
 					'<circle class="ormas-spinner__arc" cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="4"/>' +
 				'</svg>' +
 			'</div>' +
-			'<div class="ormas-form-overlay__status-icon" aria-hidden="true"></div>' +
 			'<p class="ormas-form-overlay__title">Отправляем заявку…</p>' +
 			'<p class="ormas-form-overlay__text">Это займёт несколько секунд</p>' +
 		'</div>';
@@ -237,8 +236,7 @@ function ormasOverlayStart(form, snapshot) {
 	el.classList.remove('is-result', 'is-error');
 	el.classList.add('is-visible');
 	el.querySelector('.ormas-form-overlay__title').textContent = 'Отправляем заявку…';
-	el.querySelector('.ormas-form-overlay__text').textContent = 'Обычно это занимает несколько секунд';
-	el.querySelector('.ormas-form-overlay__status-icon').innerHTML = '';
+	el.querySelector('.ormas-form-overlay__text').textContent = 'Это займёт несколько секунд';
 	el.querySelector('.ormas-form-overlay__close').hidden = true;
 
 	var container = ormasOverlayGetContainer(form);
@@ -280,8 +278,9 @@ function ormasOverlayStart(form, snapshot) {
 		doneTimer: null
 	};
 
-	var panel = el.querySelector('.ormas-form-overlay__panel');
-	if (panel && panel.focus) panel.focus({ preventScroll: true });
+	var content = el.querySelector('.ormas-form-overlay__content');
+	if (content) content.setAttribute('tabindex', '-1');
+	if (content && content.focus) content.focus({ preventScroll: true });
 
 	// Обработчики успевают очистить поля/скрыть блоки сразу после $.ajax —
 	// возвращаем содержимое в исходное состояние в следующем тике.
@@ -298,7 +297,6 @@ function ormasOverlayShowResult(ok) {
 	state.result = true;
 
 	var el = state.el;
-	var icon = el.querySelector('.ormas-form-overlay__status-icon');
 	var title = el.querySelector('.ormas-form-overlay__title');
 	var text = el.querySelector('.ormas-form-overlay__text');
 	var close = el.querySelector('.ormas-form-overlay__close');
@@ -307,11 +305,9 @@ function ormasOverlayShowResult(ok) {
 	el.classList.toggle('is-error', !ok);
 
 	if (ok) {
-		icon.innerHTML = '<svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#fc5130"/><path d="M15.5 27.2 22 33.7l14.5-14.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		title.textContent = 'Заявка отправлена';
-		text.textContent = 'Спасибо! Наш администратор свяжется с вами в ближайшее время.';
+		text.textContent = 'Спасибо! Мы свяжемся с вами в ближайшее время.';
 	} else {
-		icon.innerHTML = '<svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="rgba(255,255,255,.18)"/><path d="M18 18l16 16M34 18 18 34" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
 		title.textContent = 'Не удалось отправить заявку';
 		text.textContent = 'Попробуйте ещё раз или позвоните нам.';
 	}
