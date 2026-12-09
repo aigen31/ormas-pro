@@ -32,6 +32,7 @@ function ormasOverlayBuild() {
 	el.setAttribute('role', 'dialog');
 	el.setAttribute('aria-modal', 'true');
 	el.setAttribute('aria-live', 'polite');
+	el.setAttribute('tabindex', '-1');
 	el.innerHTML =
 		'<button type="button" class="ormas-form-overlay__close" aria-label="Закрыть" hidden>' +
 			'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>' +
@@ -273,6 +274,12 @@ function ormasOverlayStart(form, snapshot) {
 		form.appendChild(el);
 	}
 
+	var overlayHost = container || form;
+	var overlayWidth = overlayHost ? overlayHost.getBoundingClientRect().width : 0;
+	if (overlayWidth && overlayWidth < 420) {
+		el.classList.add('ormas-form-overlay--compact');
+	}
+
 	form.classList.add('ormas-form--overlay');
 	form.setAttribute('aria-busy', 'true');
 	ormasOverlayLockForm(form);
@@ -297,9 +304,7 @@ function ormasOverlayStart(form, snapshot) {
 		doneTimer: null
 	};
 
-	var content = el.querySelector('.ormas-form-overlay__content');
-	if (content) content.setAttribute('tabindex', '-1');
-	if (content && content.focus) content.focus({ preventScroll: true });
+	if (el.focus) el.focus({ preventScroll: true });
 
 	// Обработчики успевают очистить поля/скрыть блоки сразу после $.ajax —
 	// возвращаем содержимое в исходное состояние в следующем тике.
@@ -430,8 +435,19 @@ jQuery(document).ready(function ($) {
 	var ormasAjaxOriginal = $.ajax;
 	$.ajax = function (settings) {
 		if (ormasPendingForm && settings && typeof settings === 'object') {
-			settings.success = function () {};
-			settings.error = function () {};
+			var originalSuccess = settings.success;
+			var originalError = settings.error;
+
+			settings.success = function () {
+				if (!settings.ormasOverlayActive && typeof originalSuccess === 'function') {
+					originalSuccess.apply(this, arguments);
+				}
+			};
+			settings.error = function () {
+				if (!settings.ormasOverlayActive && typeof originalError === 'function') {
+					originalError.apply(this, arguments);
+				}
+			};
 		}
 		return ormasAjaxOriginal.apply(this, arguments);
 	};
@@ -464,7 +480,14 @@ jQuery(document).ready(function ($) {
 		var snapshot = ormasPendingSnapshot;
 		ormasPendingForm = null;
 		ormasPendingSnapshot = null;
-		ormasOverlayStart(settings.ormasForm, snapshot);
+
+		var started = false;
+		try {
+			started = ormasOverlayStart(settings.ormasForm, snapshot);
+		} catch (error) {
+			if (window.console && console.error) console.error('ORMAS overlay:', error);
+		}
+		settings.ormasOverlayActive = !!started;
 	});
 
 	$(document).on('ajaxComplete', function (event, xhr, settings) {

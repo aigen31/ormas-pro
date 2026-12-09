@@ -13362,6 +13362,10 @@ form.ormas-form {
 	z-index: 9999;
 }
 
+.ormas-form-overlay:focus {
+	outline: none;
+}
+
 .ormas-form-overlay.is-visible {
 	opacity: 1;
 	pointer-events: auto;
@@ -13369,11 +13373,14 @@ form.ormas-form {
 
 .ormas-form-overlay__content {
 	align-items: center;
+	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	max-width: 90%;
+	max-width: 100%;
+	outline: none;
 	text-align: center;
+	width: 100%;
 }
 
 .ormas-form-overlay__close {
@@ -13439,7 +13446,8 @@ form.ormas-form {
 	letter-spacing: -.01em;
 	line-height: 1.18;
 	margin: 0;
-	max-width: 640px;
+	max-width: 100%;
+	overflow-wrap: break-word;
 }
 
 .ormas-form-overlay__text {
@@ -13447,7 +13455,8 @@ form.ormas-form {
 	font-size: clamp(15px, 1.2vw, 18px);
 	line-height: 1.55;
 	margin: clamp(10px, 1.2vw, 16px) 0 0;
-	max-width: 520px;
+	max-width: 100%;
+	overflow-wrap: break-word;
 }
 
 .ormas-spinner {
@@ -13479,6 +13488,32 @@ form.ormas-form {
    чтобы не было второго сообщения «Спасибо» над статусом. Место сохраняется. */
 .poopup.ormas-popup-overlay-active > :not(.ormas-form):not(.ormas-form-overlay) {
 	visibility: hidden !important;
+}
+
+/* Узкие контейнеры (форма в футере, фиксированная форма на странице цен):
+   уменьшаем типографику, чтобы заголовок не ломался по буквам. */
+.ormas-form-overlay--compact .ormas-form-overlay__title {
+	font-size: 22px;
+	line-height: 1.2;
+}
+
+.ormas-form-overlay--compact .ormas-form-overlay__text {
+	font-size: 14px;
+	line-height: 1.45;
+	margin-top: 8px;
+}
+
+.ormas-form-overlay--compact .ormas-form-overlay__spinner {
+	height: 56px;
+	margin-bottom: 16px;
+	width: 56px;
+}
+
+.ormas-form-overlay--compact .ormas-form-overlay__close {
+	height: 40px;
+	right: 10px;
+	top: 10px;
+	width: 40px;
 }
 
 @media screen and (max-width: 1024px) {
