@@ -13338,10 +13338,6 @@ form.ormas-form {
 }
 
 /* ===== Оверлей отправки форм: сплошной синий фон поверх контейнера формы ===== */
-.ormas-form.ormas-form--overlay {
-	position: relative;
-}
-
 .ormas-form-overlay {
 	align-items: center;
 	background: #2d265f;

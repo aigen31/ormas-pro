@@ -230,8 +230,7 @@ function ormasOverlayRestoreContent(form, snapshot, skipFieldValues) {
 		}
 	});
 
-	var keepOverlayClass = form.classList.contains('ormas-form--overlay') ? ' ormas-form--overlay' : '';
-	form.className = snapshot.formClassName + keepOverlayClass;
+	form.className = snapshot.formClassName;
 }
 
 /* После успешной отправки очищаем только пользовательские поля:
@@ -321,7 +320,6 @@ function ormasOverlayStart(form, snapshot) {
 		el.classList.add('ormas-form-overlay--compact');
 	}
 
-	form.classList.add('ormas-form--overlay');
 	form.setAttribute('aria-busy', 'true');
 	ormasOverlayLockForm(form);
 
@@ -353,7 +351,9 @@ function ormasOverlayStart(form, snapshot) {
 		doneTimer: null
 	};
 
-	if (el.focus) el.focus({ preventScroll: true });
+	// Не фокусируем оверлей в момент появления: даже preventScroll в некоторых
+	// браузерах прокручивает страницу, и форма визуально «съезжает».
+	// Фокус переносим на кнопку закрытия только вместе со статусом.
 
 	// Обработчики успевают очистить поля/скрыть блоки сразу после $.ajax —
 	// возвращаем содержимое в исходное состояние в следующем тике.
@@ -386,7 +386,7 @@ function ormasOverlayShowResult(ok) {
 	}
 
 	close.hidden = false;
-	if (close.focus) close.focus({ preventScroll: true });
+	ormasOverlayFocus(close);
 
 	ormasOverlayCleanupLegacy(state.form);
 	ormasOverlayRestoreContent(state.form, state.snapshot);
@@ -408,6 +408,24 @@ function ormasOverlayResult(form, ok) {
 	}, left);
 }
 
+/* Фокус иногда всё равно прокручивает страницу (даже с preventScroll).
+   Если позиция скролла изменилась из-за фокуса — возвращаем её назад. */
+function ormasOverlayFocus(el) {
+	if (!el || !el.focus) return;
+
+	var x = window.scrollX;
+	var y = window.scrollY;
+	el.focus({ preventScroll: true });
+
+	if (Math.abs(window.scrollX - x) > 1 || Math.abs(window.scrollY - y) > 1) {
+		var root = document.documentElement;
+		var prevBehavior = root.style.scrollBehavior;
+		root.style.scrollBehavior = 'auto';
+		window.scrollTo(x, y);
+		root.style.scrollBehavior = prevBehavior;
+	}
+}
+
 function ormasOverlayClose() {
 	var state = ormasFormOverlayState;
 	if (!state || !state.result) return;
@@ -421,7 +439,6 @@ function ormasOverlayClose() {
 	}
 
 	if (state.form) {
-		state.form.classList.remove('ormas-form--overlay');
 		ormasOverlayUnlockForm(state.form);
 	}
 
@@ -443,7 +460,7 @@ function ormasOverlayClose() {
 	}
 
 	if (state.trigger && state.trigger.focus && document.contains(state.trigger)) {
-		state.trigger.focus({ preventScroll: true });
+		ormasOverlayFocus(state.trigger);
 	}
 
 	ormasFormOverlayState = null;
