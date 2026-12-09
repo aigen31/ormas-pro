@@ -17,6 +17,36 @@ function ormasFormData(form) {
 	return token ? data + '&smart_token=' + encodeURIComponent(token) : data;
 }
 
+/* Прогресс отправки: поля скрываются (место сохраняется), по центру — спиннер. */
+function ormasFormSending(form, active) {
+	if (!form || !form.classList) return;
+	var progress = form.querySelector(':scope > .ormas-form__progress');
+
+	if (active) {
+		if (!progress) {
+			progress = document.createElement('div');
+			progress.className = 'ormas-form__progress';
+			progress.setAttribute('role', 'status');
+			progress.innerHTML =
+				'<svg class="ormas-spinner" viewBox="0 0 50 50" aria-hidden="true" focusable="false">' +
+				'<circle class="ormas-spinner__track" cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="4"/>' +
+				'<circle class="ormas-spinner__arc" cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="4"/>' +
+				'</svg>' +
+				'<span class="ormas-form__progress-text">Отправляем форму…</span>';
+			form.appendChild(progress);
+		}
+		form.classList.add('ormas-form--sending');
+		form.setAttribute('aria-busy', 'true');
+		return;
+	}
+
+	form.classList.remove('ormas-form--sending');
+	form.removeAttribute('aria-busy');
+	if (progress && progress.parentNode) {
+		progress.parentNode.removeChild(progress);
+	}
+}
+
 jQuery(document).ready(function ($) {
 
 	// Единый CSS-класс на всех формах сайта — стабильный хук для Директа/аналитики.
@@ -29,6 +59,39 @@ jQuery(document).ready(function ($) {
 	if (window.MutationObserver) {
 		new MutationObserver(ormasMarkForms).observe(document.body, { childList: true, subtree: true });
 	}
+
+	// Прогресс отправки: форму помечаем при событии submit, спиннер включаем
+	// только когда реально стартовал AJAX (валидация/капча успели пройти).
+	var ormasPendingForm = null;
+	document.addEventListener('submit', function (event) {
+		var form = event.target;
+		if (!form || form.tagName !== 'FORM' || !form.classList.contains('ormas-form')) return;
+		if (form.classList.contains('ormas-form--sending')) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			return;
+		}
+		ormasPendingForm = form;
+		setTimeout(function () {
+			if (ormasPendingForm === form && !form.classList.contains('ormas-form--sending')) {
+				ormasPendingForm = null;
+			}
+		}, 2500);
+	}, true);
+
+	$(document).on('ajaxSend', function (event, xhr, settings) {
+		if (!ormasPendingForm) return;
+		settings.ormasForm = ormasPendingForm;
+		ormasPendingForm = null;
+		ormasFormSending(settings.ormasForm, true);
+	});
+
+	$(document).on('ajaxComplete', function (event, xhr, settings) {
+		if (settings && settings.ormasForm) {
+			ormasFormSending(settings.ormasForm, false);
+			settings.ormasForm = null;
+		}
+	});
 
 	function chechCaptcha(form) {
 		var smartCaptchas = document.querySelectorAll('.smart-captcha');

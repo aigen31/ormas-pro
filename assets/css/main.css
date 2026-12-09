@@ -13336,3 +13336,76 @@ form.ormas-form {
 	margin-bottom: 0;
 	width: 100%;
 }
+
+/* ===== Прогресс отправки форм: спиннер вместо полей, высота формы сохраняется ===== */
+/* Поля не «схлопываются»: visibility сохраняет занимаемое место, форма не прыгает */
+.ormas-form.ormas-form--sending {
+	position: relative;
+}
+
+.ormas-form.ormas-form--sending > :not(.ormas-form__progress) {
+	visibility: hidden !important;
+}
+
+.ormas-form__progress {
+	align-items: center;
+	color: var(--coral-400, #fc5130);
+	display: flex;
+	inset: 0;
+	justify-content: center;
+	pointer-events: none;
+	position: absolute;
+	z-index: 5;
+}
+
+.ormas-spinner {
+	animation: ormas-spinner-rotate .9s linear infinite;
+	display: block;
+	height: 44px;
+	width: 44px;
+}
+
+.ormas-spinner__track,
+.ormas-spinner__arc {
+	stroke: var(--coral-400, #fc5130);
+}
+
+.ormas-spinner__track {
+	opacity: .18;
+}
+
+.ormas-spinner__arc {
+	stroke-dasharray: 82 143;
+	stroke-linecap: round;
+}
+
+.ormas-form__progress-text {
+	border: 0;
+	clip: rect(0 0 0 0);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+@keyframes ormas-spinner-rotate {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media screen and (max-width: 450px) {
+	.ormas-spinner {
+		height: 36px;
+		width: 36px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ormas-spinner {
+		animation-duration: 2.4s;
+	}
+}
