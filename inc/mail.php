@@ -318,6 +318,10 @@ function ormas_form_rate_limit_hit($bucket, $limit, $window)
  */
 function ormas_verify_smartcaptcha($token)
 {
+  // Dev-режим: администратор проверяет формы без капчи.
+  if (function_exists('ormas_forms_dev_mode') && ormas_forms_dev_mode()) {
+    return true;
+  }
   if (!defined('SMARTCAPTCHA_SERVER_KEY') || !SMARTCAPTCHA_SERVER_KEY) {
     return true;
   }

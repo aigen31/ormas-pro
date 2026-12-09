@@ -13409,3 +13409,8 @@ form.ormas-form {
 		animation-duration: 2.4s;
 	}
 }
+
+/* Dev-режим форм (включается в админке): капча скрыта у администраторов */
+body.ormas-forms-dev .smart-captcha {
+	display: none !important;
+}

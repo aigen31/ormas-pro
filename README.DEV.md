@@ -162,3 +162,14 @@ Troubleshooting «Произошла ошибка при отправке»:
   The form may take a few seconds under load but succeeds instead of failing.
 - A single hard failure (>~20s) is still reported to the user — check whether the
   mail host blocks the server IP and whether `mail.ormas.pro:587` answers at all.
+
+## Dev-режим проверки форм (без капчи)
+
+В админке: **«Информация о компании» → вкладка «Dev-режим» → «Формы без капчи»**.
+
+- капча (SmartCaptcha) не проверяется **только для администраторов** (`manage_options`);
+- у администратора скрывается виджет капчи, JS не требует токен, сервер пропускает проверку;
+- обычные посетители сайта капчу проходят как раньше;
+- на включённый режим в админке висит предупреждение — не забудьте выключить его на бою.
+
+На тестовом сайте режим уже включён; на проде включать только осознанно и на время проверки.

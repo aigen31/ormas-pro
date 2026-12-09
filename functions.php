@@ -61,6 +61,11 @@ function crb_load()
 require get_template_directory() . '/inc/custom-fields.php';
 
 /**
+ * Dev-режим проверки форм (без капчи для администраторов).
+ */
+require get_template_directory() . '/inc/dev-mode.php';
+
+/**
  * Enqueue scripts and styles.
  */
 require get_template_directory() . '/inc/enqueue.php';

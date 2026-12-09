@@ -30,6 +30,11 @@ Container::make('theme_options', 'Информация о компании')
     Field::make('text', 'center_rules', 'Правила Центра')->set_width(50),
     Field::make('text', 'all_services', 'Прайс-лист')->set_width(50),
   ])
+  ->add_tab('Dev-режим', [
+    Field::make('checkbox', 'options_dev_forms_no_captcha', 'Формы без капчи (только для администраторов)')
+      ->set_option_value('1')
+      ->set_help_text('Включайте на тестовом сайте, чтобы проверять отправку заявок без прохождения SmartCaptcha. Посетители сайта капчу всё равно проходят.'),
+  ])
   ->add_tab('Банковские реквизиты', [
     Field::make('text', 'options_bank_account', 'Расчетный счет')->set_width(50),
     Field::make('text', 'options_bank_name', 'Название банка')->set_width(50),

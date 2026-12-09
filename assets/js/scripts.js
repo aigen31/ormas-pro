@@ -1,6 +1,12 @@
+/* Dev-режим проверки форм (включается в админке, только для администраторов). */
+function ormasFormsDevMode() {
+	return !!(window.ormasFormSettings && window.ormasFormSettings.devMode);
+}
+
 /* Токен SmartCaptcha берётся из виджета конкретной формы и уходит на сервер
    вместе с остальными данными — серверная проверка в inc/mail.php. */
 function ormasCaptchaToken(form) {
+	if (ormasFormsDevMode()) return '';
 	var el = (form && form.jquery) ? form[0] : form;
 	if (!el || !el.querySelectorAll || !window.smartCaptcha) return '';
 	var captchas = document.querySelectorAll('.smart-captcha');
@@ -94,6 +100,7 @@ jQuery(document).ready(function ($) {
 	});
 
 	function chechCaptcha(form) {
+		if (ormasFormsDevMode()) return true;
 		var smartCaptchas = document.querySelectorAll('.smart-captcha');
 		var indexCaptcha = Array.from(smartCaptchas).findIndex(captcha => {
 			return form.contains(captcha);
@@ -562,7 +569,7 @@ jQuery(document).ready(function ($) {
 		event.preventDefault();
 		var formData = ormasFormData(this);
 
-		if (!window.smartCaptcha) {
+		if (!ormasFormsDevMode() && !window.smartCaptcha) {
 			alert('Капча не загрузилась. Обновите страницу.');
 			return false;
 		}  
@@ -671,7 +678,7 @@ jQuery(document).ready(function ($) {
 		var error = 0;
 		var checked = false;
 
-		if (!window.smartCaptcha) {
+		if (!ormasFormsDevMode() && !window.smartCaptcha) {
 			alert('Капча не загрузилась. Обновите страницу.');
 			return false;
 		}  
@@ -747,7 +754,7 @@ jQuery(document).ready(function ($) {
 		var error = 0;
 		var checked = false;
 
-		if (!window.smartCaptcha) {
+		if (!ormasFormsDevMode() && !window.smartCaptcha) {
 			alert('Капча не загрузилась. Обновите страницу.');
 			return false;
 		}  
@@ -831,7 +838,7 @@ jQuery(document).ready(function ($) {
 		var error = 0;
 		var checked = false;
 
-		if (!window.smartCaptcha) {
+		if (!ormasFormsDevMode() && !window.smartCaptcha) {
 			alert('Капча не загрузилась. Обновите страницу.');
 			return false;
 		}  
@@ -1183,7 +1190,7 @@ jQuery(document).ready(function ($) {
 		var error = 0;
 		var checked = false;
 
-		if (!window.smartCaptcha) {
+		if (!ormasFormsDevMode() && !window.smartCaptcha) {
 			alert('Капча не загрузилась. Обновите страницу.');
 			return false;
 		}  
@@ -1251,7 +1258,7 @@ jQuery(document).ready(function ($) {
 		var error = 0;
 		var checked = false;
 
-		if (!window.smartCaptcha) {
+		if (!ormasFormsDevMode() && !window.smartCaptcha) {
 			alert('Капча не загрузилась. Обновите страницу.');
 			return false;
 		}  
@@ -1674,7 +1681,7 @@ jQuery(document).ready(function ($) {
 		let error = 0;
 		let checked = false;
 
-		if (!window.smartCaptcha) {
+		if (!ormasFormsDevMode() && !window.smartCaptcha) {
 			alert('Капча не загрузилась. Обновите страницу.');
 			return false;
 		}  

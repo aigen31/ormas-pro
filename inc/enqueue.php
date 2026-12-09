@@ -48,5 +48,10 @@ function ormas_pro_enqueue_assets()
     wp_enqueue_script('ormas-pro-slick', get_template_directory_uri() . '/assets/js/slick.js', array('jquery'), ormas_pro_asset_version('/assets/js/slick.js'), true);
     wp_enqueue_script('ormas-pro-jquery-magnific-popup', get_template_directory_uri() . '/assets/js/jquery.magnific-popup.min.js', array('jquery'), ormas_pro_asset_version('/assets/js/jquery.magnific-popup.min.js'), true);
     wp_enqueue_script('ormas-pro-imask', get_template_directory_uri() . '/assets/js/imask.min.js', array(), ormas_pro_asset_version('/assets/js/imask.min.js'), true);
+
+    // Dev-режим проверки форм (без капчи для администраторов).
+    wp_localize_script('ormas-pro-script', 'ormasFormSettings', [
+        'devMode' => function_exists('ormas_forms_dev_mode') ? (bool) ormas_forms_dev_mode() : false,
+    ]);
 }
 add_action('wp_enqueue_scripts', 'ormas_pro_enqueue_assets');

@@ -19,6 +19,11 @@ function ormas_pro_body_classes($classes)
 		$classes[] = 'home';
 	}
 
+	// Dev-режим форм: капча скрыта, проверки отключены для администраторов.
+	if (function_exists('ormas_forms_dev_mode') && ormas_forms_dev_mode()) {
+		$classes[] = 'ormas-forms-dev';
+	}
+
 	// Adds a class of hfeed to non-singular pages.
 	if (! is_singular()) {
 		$classes[] = 'hfeed';
