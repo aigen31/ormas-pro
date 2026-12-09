@@ -13422,3 +13422,9 @@ form.ormas-form {
 body.ormas-forms-dev .smart-captcha {
 	display: none !important;
 }
+
+/* Сообщение об успешной отправке должно перекрывать виджет телефона intl-tel-input */
+#footer-feedback .footer__popup,
+#reviews-feedback .reviews__popup {
+	z-index: 30;
+}
