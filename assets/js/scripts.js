@@ -47,8 +47,6 @@ function ormasOverlayBuild() {
 			'<p class="ormas-form-overlay__title">Отправляем заявку…</p>' +
 			'<p class="ormas-form-overlay__text">Это займёт несколько секунд</p>' +
 		'</div>';
-	document.body.appendChild(el);
-
 	el.querySelector('.ormas-form-overlay__close').addEventListener('click', ormasOverlayClose);
 	el.addEventListener('click', function (event) {
 		if (event.target === el && el.classList.contains('is-result')) {
@@ -133,38 +131,148 @@ function ormasOverlayCleanupLegacy(form) {
 		node.classList.remove('active');
 	});
 
-	if (form) {
-		ormasOverlayUnlockForm(form);
-
-		var popup = form.closest ? form.closest('.poopup') : null;
-		if (popup) {
-			popup.classList.add('hidden');
-			document.querySelectorAll('.consultation-overlay').forEach(function (node) {
-				node.classList.add('hidden');
-			});
-			document.body.style.removeProperty('overflow');
-		}
-	}
 }
 
-function ormasOverlayStart(form) {
+/* Снимок содержимого формы: значения полей, чекбоксы, классы формы и
+   соседних блоков. Нужен, чтобы обработчики не очищали/скрывали контент. */
+function ormasOverlaySnapshot(form) {
+	var fields = [];
+	if (form) {
+		form.querySelectorAll('input, textarea, select').forEach(function (field) {
+			fields.push({
+				el: field,
+				type: field.type,
+				value: field.value,
+				checked: field.checked,
+				disabled: field.disabled
+			});
+		});
+	}
+
+	var related = [];
+	var relatedSelectors = ['.consultation__text', '.container-consultation', '.consultation .container', '.greeting', '.signup__text'];
+	relatedSelectors.forEach(function (selector) {
+		document.querySelectorAll(selector).forEach(function (node) {
+			related.push({ el: node, className: node.className });
+		});
+	});
+
+	return {
+		form: form,
+		formClassName: form ? form.className : '',
+		fields: fields,
+		related: related
+	};
+}
+
+function ormasOverlayRestoreContent(form, snapshot) {
+	if (!form || !snapshot) return;
+
+	if (form.classList.contains('consultation-hide')) form.classList.remove('consultation-hide');
+	if (form.classList.contains('hidden')) form.classList.remove('hidden');
+
+	snapshot.fields.forEach(function (saved) {
+		var field = saved.el;
+		if (!field || !document.contains(field)) return;
+		if (saved.type === 'checkbox' || saved.type === 'radio') {
+			field.checked = saved.checked;
+		} else {
+			field.value = saved.value;
+		}
+		field.disabled = saved.disabled;
+	});
+
+	snapshot.related.forEach(function (saved) {
+		if (saved.el && document.contains(saved.el)) {
+			saved.el.className = saved.className;
+		}
+	});
+
+	var keepOverlayClass = form.classList.contains('ormas-form--overlay') ? ' ormas-form--overlay' : '';
+	form.className = snapshot.formClassName + keepOverlayClass;
+}
+
+/* Оверлей накрывает контейнер формы (тёмную панель консультации, колонку
+   футера, обёртку формы, попап), а не только сам <form> и не весь экран. */
+function ormasOverlayGetContainer(form) {
+	if (!form) return null;
+
+	var explicitSelectors = [
+		'.poopup',
+		'.container-consultation',
+		'#footer-feedback',
+		'#reviews-feedback',
+		'.servise-form__wrapper',
+		'.materials-form__item',
+		'.banner_form'
+	];
+
+	for (var i = 0; i < explicitSelectors.length; i++) {
+		var explicit = form.closest ? form.closest(explicitSelectors[i]) : null;
+		if (explicit) return explicit;
+	}
+
+	// У этих форм заголовок и описание лежат внутри самой формы —
+	// контейнером выступает сама форма.
+	if (form.classList.contains('useful-main-form') || form.classList.contains('form-help-book')) {
+		return form;
+	}
+
+	var node = form.parentElement;
+	for (var depth = 0; depth < 5 && node && node !== document.body && node !== document.documentElement; depth++) {
+		var marker = ((node.className || '') + ' ' + (node.id || '')).toLowerCase();
+		if (/(^|[\s_-])(form|feedback|poopup|consultation|signup)([\s_-]|$)/.test(marker)) {
+			return node;
+		}
+		node = node.parentElement;
+	}
+
+	return form.parentElement || form;
+}
+
+function ormasOverlayStart(form, snapshot) {
 	if (!form || ormasFormOverlayState) return false;
 
 	var el = ormasOverlayBuild();
 	el.classList.remove('is-result', 'is-error');
 	el.classList.add('is-visible');
 	el.querySelector('.ormas-form-overlay__title').textContent = 'Отправляем заявку…';
-	el.querySelector('.ormas-form-overlay__text').textContent = 'Это займёт несколько секунд';
+	el.querySelector('.ormas-form-overlay__text').textContent = 'Обычно это занимает несколько секунд';
 	el.querySelector('.ormas-form-overlay__status-icon').innerHTML = '';
 	el.querySelector('.ormas-form-overlay__close').hidden = true;
 
-	document.body.classList.add('ormas-form-overlay-open');
+	var container = ormasOverlayGetContainer(form);
+	var containerPositionStatic = false;
+	var prevContainerPosition = null;
+
+	if (container) {
+		prevContainerPosition = container.style.position;
+		if (getComputedStyle(container).position === 'static') {
+			container.style.position = 'relative';
+			containerPositionStatic = true;
+		}
+		container.appendChild(el);
+	} else {
+		form.appendChild(el);
+	}
+
+	form.classList.add('ormas-form--overlay');
 	form.setAttribute('aria-busy', 'true');
 	ormasOverlayLockForm(form);
+
+	var popup = form.closest ? form.closest('.poopup') : null;
+	if (popup) {
+		popup.classList.add('ormas-popup-overlay-active');
+	}
 
 	ormasFormOverlayState = {
 		el: el,
 		form: form,
+		snapshot: snapshot || null,
+		container: container,
+		containerPositionStatic: containerPositionStatic,
+		prevContainerPosition: prevContainerPosition,
+		popup: popup,
 		trigger: document.activeElement,
 		startedAt: Date.now(),
 		minDuration: 600,
@@ -174,6 +282,12 @@ function ormasOverlayStart(form) {
 
 	var panel = el.querySelector('.ormas-form-overlay__panel');
 	if (panel && panel.focus) panel.focus({ preventScroll: true });
+
+	// Обработчики успевают очистить поля/скрыть блоки сразу после $.ajax —
+	// возвращаем содержимое в исходное состояние в следующем тике.
+	setTimeout(function () {
+		ormasOverlayRestoreContent(form, ormasFormOverlayState && ormasFormOverlayState.snapshot);
+	}, 0);
 
 	return true;
 }
@@ -193,11 +307,11 @@ function ormasOverlayShowResult(ok) {
 	el.classList.toggle('is-error', !ok);
 
 	if (ok) {
-		icon.innerHTML = '<svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="rgba(255,255,255,.14)"/><path d="M15.5 27.2 22 33.7l14.5-14.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+		icon.innerHTML = '<svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#fc5130"/><path d="M15.5 27.2 22 33.7l14.5-14.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		title.textContent = 'Заявка отправлена';
-		text.textContent = 'Спасибо! Мы свяжемся с вами в ближайшее время.';
+		text.textContent = 'Спасибо! Наш администратор свяжется с вами в ближайшее время.';
 	} else {
-		icon.innerHTML = '<svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="rgba(255,255,255,.14)"/><path d="M18 18l16 16M34 18 18 34" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
+		icon.innerHTML = '<svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="rgba(255,255,255,.18)"/><path d="M18 18l16 16M34 18 18 34" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
 		title.textContent = 'Не удалось отправить заявку';
 		text.textContent = 'Попробуйте ещё раз или позвоните нам.';
 	}
@@ -206,6 +320,7 @@ function ormasOverlayShowResult(ok) {
 	if (close.focus) close.focus({ preventScroll: true });
 
 	ormasOverlayCleanupLegacy(state.form);
+	ormasOverlayRestoreContent(state.form, state.snapshot);
 }
 
 function ormasOverlayResult(form, ok) {
@@ -225,11 +340,29 @@ function ormasOverlayClose() {
 
 	if (state.doneTimer) clearTimeout(state.doneTimer);
 	ormasOverlayCleanupLegacy(state.form);
+	ormasOverlayRestoreContent(state.form, state.snapshot);
 
 	if (state.el && state.el.parentNode) {
 		state.el.remove();
 	}
-	document.body.classList.remove('ormas-form-overlay-open');
+
+	if (state.form) {
+		state.form.classList.remove('ormas-form--overlay');
+		ormasOverlayUnlockForm(state.form);
+	}
+
+	if (state.container && state.containerPositionStatic) {
+		state.container.style.position = state.prevContainerPosition;
+	}
+
+	if (state.popup) {
+		state.popup.classList.remove('ormas-popup-overlay-active');
+		state.popup.classList.add('hidden');
+		document.querySelectorAll('.consultation-overlay').forEach(function (node) {
+			node.classList.add('hidden');
+		});
+		document.body.style.removeProperty('overflow');
+	}
 
 	if (state.trigger && state.trigger.focus && document.contains(state.trigger)) {
 		state.trigger.focus({ preventScroll: true });
@@ -272,9 +405,21 @@ jQuery(document).ready(function ($) {
 		new MutationObserver(ormasMarkForms).observe(document.body, { childList: true, subtree: true });
 	}
 
+	// Старые success/error-эффекты обработчиков (очистка полей, попапы, скрытие
+	// формы) не нужны: статус показывает наш оверлей. Сами запросы не трогаем.
+	var ormasAjaxOriginal = $.ajax;
+	$.ajax = function (settings) {
+		if (ormasPendingForm && settings && typeof settings === 'object') {
+			settings.success = function () {};
+			settings.error = function () {};
+		}
+		return ormasAjaxOriginal.apply(this, arguments);
+	};
+
 	// Оверлей отправки включаем только когда реально стартовал AJAX
 	// (валидация/капча могли не пропустить отправку).
 	var ormasPendingForm = null;
+	var ormasPendingSnapshot = null;
 	document.addEventListener('submit', function (event) {
 		var form = event.target;
 		if (!form || form.tagName !== 'FORM' || !form.classList.contains('ormas-form')) return;
@@ -284,9 +429,11 @@ jQuery(document).ready(function ($) {
 			return;
 		}
 		ormasPendingForm = form;
+		ormasPendingSnapshot = ormasOverlaySnapshot(form);
 		setTimeout(function () {
 			if (ormasPendingForm === form && !ormasFormOverlayState) {
 				ormasPendingForm = null;
+				ormasPendingSnapshot = null;
 			}
 		}, 2500);
 	}, true);
@@ -294,8 +441,10 @@ jQuery(document).ready(function ($) {
 	$(document).on('ajaxSend', function (event, xhr, settings) {
 		if (!ormasPendingForm) return;
 		settings.ormasForm = ormasPendingForm;
+		var snapshot = ormasPendingSnapshot;
 		ormasPendingForm = null;
-		ormasOverlayStart(settings.ormasForm);
+		ormasPendingSnapshot = null;
+		ormasOverlayStart(settings.ormasForm, snapshot);
 	});
 
 	$(document).on('ajaxComplete', function (event, xhr, settings) {

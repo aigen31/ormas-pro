@@ -13337,24 +13337,31 @@ form.ormas-form {
 	width: 100%;
 }
 
-/* ===== Оверлей отправки форм: синий полупрозрачный, по центру спиннер/статус ===== */
+/* ===== Оверлей отправки форм: синий полупрозрачный ПОВЕРХ КОНТЕЙНЕРА ФОРМЫ ===== */
+.ormas-form.ormas-form--overlay {
+	position: relative;
+}
+
 .ormas-form-overlay {
 	align-items: center;
-	background: rgba(23, 36, 108, .72);
+	background: rgba(27, 30, 84, .80);
+	border-radius: inherit;
+	box-sizing: border-box;
 	bottom: 0;
 	display: flex;
 	justify-content: center;
 	left: 0;
 	opacity: 0;
-	padding: 24px;
+	overflow: hidden;
+	padding: clamp(12px, 1.6vw, 24px);
 	pointer-events: none;
-	position: fixed;
+	position: absolute;
 	right: 0;
 	top: 0;
 	transition: opacity .18s ease;
-	z-index: 99999;
-	-webkit-backdrop-filter: blur(3px);
-	backdrop-filter: blur(3px);
+	z-index: 9999;
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
 }
 
 .ormas-form-overlay.is-visible {
@@ -13366,45 +13373,48 @@ form.ormas-form {
 	align-items: center;
 	background: rgba(255, 255, 255, .10);
 	border: 1px solid rgba(255, 255, 255, .22);
-	border-radius: 20px;
-	box-shadow: 0 24px 80px rgba(8, 12, 40, .35);
+	border-radius: 24px;
+	box-shadow: 0 32px 90px rgba(4, 6, 30, .45);
 	box-sizing: border-box;
 	color: #fff;
 	display: flex;
 	flex-direction: column;
-	max-width: 380px;
-	outline: none;
-	padding: 44px 36px 36px;
+	font-family: inherit;
+	justify-content: center;
+	max-height: calc(100% - 8px);
+	max-width: min(560px, 100%);
+	overflow: hidden;
+	padding: clamp(28px, 3.2vw, 56px) clamp(24px, 4vw, 64px);
 	position: relative;
 	text-align: center;
-	width: 100%;
+	width: min(560px, 100%);
 }
 
 .ormas-form-overlay__close {
 	align-items: center;
-	background: rgba(255, 255, 255, .14);
+	background: rgba(255, 255, 255, .16);
 	border: 0;
 	border-radius: 50%;
 	color: #fff;
 	cursor: pointer;
 	display: flex;
-	height: 40px;
+	height: 44px;
 	justify-content: center;
 	padding: 0;
 	position: absolute;
-	right: 14px;
-	top: 14px;
+	right: 16px;
+	top: 16px;
 	transition: background .15s ease;
-	width: 40px;
+	width: 44px;
 }
 
 .ormas-form-overlay__close:hover {
-	background: rgba(255, 255, 255, .28);
+	background: rgba(255, 255, 255, .30);
 }
 
 .ormas-form-overlay__close:focus-visible {
-	outline: 2px solid #fff;
-	outline-offset: 2px;
+	outline: 3px solid #fff;
+	outline-offset: 3px;
 }
 
 .ormas-form-overlay__close[hidden] {
@@ -13414,37 +13424,37 @@ form.ormas-form {
 .ormas-form-overlay__close svg {
 	display: block;
 	fill: currentColor;
-	height: 18px;
-	width: 18px;
+	height: 20px;
+	width: 20px;
 }
 
 .ormas-form-overlay__spinner {
 	align-items: center;
 	display: flex;
-	height: 52px;
+	height: clamp(64px, 6vw, 96px);
 	justify-content: center;
-	margin-bottom: 24px;
-	width: 52px;
+	margin-bottom: clamp(20px, 2.4vw, 32px);
+	width: clamp(64px, 6vw, 96px);
 }
 
 .ormas-form-overlay .ormas-spinner {
-	height: 52px;
-	width: 52px;
+	height: 100%;
+	width: 100%;
 }
 
 .ormas-form-overlay__status-icon {
 	align-items: center;
 	display: none;
-	height: 52px;
+	height: clamp(64px, 6vw, 96px);
 	justify-content: center;
-	margin-bottom: 24px;
-	width: 52px;
+	margin-bottom: clamp(20px, 2.4vw, 32px);
+	width: clamp(64px, 6vw, 96px);
 }
 
 .ormas-form-overlay__status-icon svg {
 	display: block;
-	height: 52px;
-	width: 52px;
+	height: 100%;
+	width: 100%;
 }
 
 .ormas-form-overlay.is-result .ormas-form-overlay__spinner {
@@ -13457,28 +13467,25 @@ form.ormas-form {
 
 .ormas-form-overlay__title {
 	color: #fff;
-	font-size: 22px;
+	font-size: clamp(24px, 2.4vw, 34px);
 	font-weight: 700;
-	line-height: 30px;
-	margin: 0 0 8px;
+	letter-spacing: -.01em;
+	line-height: 1.18;
+	margin: 0;
+	max-width: 460px;
 }
 
 .ormas-form-overlay__text {
-	color: rgba(255, 255, 255, .78);
-	font-size: 15px;
-	line-height: 22px;
-	margin: 0;
-}
-
-body.ormas-form-overlay-open {
-	overflow: hidden;
+	color: rgba(255, 255, 255, .80);
+	font-size: clamp(15px, 1.2vw, 18px);
+	line-height: 1.55;
+	margin: clamp(10px, 1.2vw, 16px) 0 0;
+	max-width: 440px;
 }
 
 .ormas-spinner {
 	animation: ormas-spinner-rotate .9s linear infinite;
 	display: block;
-	height: 44px;
-	width: 44px;
 }
 
 .ormas-spinner__track,
@@ -13501,27 +13508,62 @@ body.ormas-form-overlay-open {
 	}
 }
 
-@media screen and (max-width: 450px) {
+/* В попапах прячем заголовок/описание, пока поверх контейнера висит оверлей,
+   чтобы не было второго сообщения «Спасибо» над статусом. Место сохраняется. */
+.poopup.ormas-popup-overlay-active > :not(.ormas-form):not(.ormas-form-overlay) {
+	visibility: hidden !important;
+}
+
+@media screen and (max-width: 1024px) {
 	.ormas-form-overlay__panel {
-		padding: 38px 24px 30px;
+		padding: 36px 32px;
 	}
 
 	.ormas-form-overlay__title {
-		font-size: 20px;
-		line-height: 28px;
+		font-size: 26px;
 	}
 
 	.ormas-form-overlay__spinner,
 	.ormas-form-overlay__status-icon {
-		height: 44px;
+		height: 72px;
 		margin-bottom: 20px;
-		width: 44px;
+		width: 72px;
+	}
+}
+
+@media screen and (max-width: 600px) {
+	.ormas-form-overlay {
+		padding: 8px;
 	}
 
-	.ormas-form-overlay .ormas-spinner,
-	.ormas-form-overlay__status-icon svg {
-		height: 44px;
-		width: 44px;
+	.ormas-form-overlay__panel {
+		border-radius: 18px;
+		padding: 26px 18px;
+	}
+
+	.ormas-form-overlay__close {
+		height: 40px;
+		right: 10px;
+		top: 10px;
+		width: 40px;
+	}
+
+	.ormas-form-overlay__title {
+		font-size: 22px;
+		line-height: 1.2;
+	}
+
+	.ormas-form-overlay__text {
+		font-size: 15px;
+		line-height: 1.5;
+		margin-top: 8px;
+	}
+
+	.ormas-form-overlay__spinner,
+	.ormas-form-overlay__status-icon {
+		height: 56px;
+		margin-bottom: 16px;
+		width: 56px;
 	}
 }
 
