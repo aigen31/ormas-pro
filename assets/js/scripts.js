@@ -57,6 +57,45 @@ function ormasOverlayBuild() {
 	return el;
 }
 
+/* Палитра оверлея под контейнер формы: если карточка светлая, берём её фон
+   и фиолетовый цвет текста формы, иначе оставляем тёмный брендовый вариант. */
+function ormasOverlayApplyPalette(el, host, form) {
+	if (!el) return;
+
+	var node = host;
+	var background = null;
+
+	while (node && node !== document.body && node !== document.documentElement) {
+		var color = getComputedStyle(node).backgroundColor;
+		var match = color.match(/rgba?\(([^)]+)\)/);
+
+		if (match) {
+			var parts = match[1].split(',').map(function (value) { return parseFloat(value); });
+			var alpha = parts.length > 3 ? parts[3] : 1;
+			if (alpha > 0.5) {
+				background = parts;
+				break;
+			}
+		}
+		node = node.parentElement;
+	}
+
+	if (!background) return;
+
+	var luminance = (0.2126 * background[0] + 0.7152 * background[1] + 0.0722 * background[2]) / 255;
+	if (luminance < 0.62) return;
+
+	el.classList.add('ormas-form-overlay--light');
+	el.style.setProperty('--ormas-overlay-bg', 'rgb(' + background[0] + ', ' + background[1] + ', ' + background[2] + ')');
+
+	if (form) {
+		var formColor = getComputedStyle(form).color;
+		if (formColor && formColor !== 'rgb(255, 255, 255)') {
+			el.style.setProperty('--ormas-overlay-fg', formColor);
+		}
+	}
+}
+
 /* Высота по getBoundingClientRect() — это border-box. Если у элемента
    content-box, CSS height нужно уменьшить на padding и border, иначе элемент
    станет выше и форма/контейнер прыгнет в момент отправки. */
@@ -315,6 +354,7 @@ function ormasOverlayStart(form, snapshot) {
 	}
 
 	var overlayHost = container || form;
+	ormasOverlayApplyPalette(el, overlayHost, form);
 	var overlayWidth = overlayHost ? overlayHost.getBoundingClientRect().width : 0;
 	if (overlayWidth && overlayWidth < 420) {
 		el.classList.add('ormas-form-overlay--compact');

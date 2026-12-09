@@ -13340,7 +13340,7 @@ form.ormas-form {
 /* ===== Оверлей отправки форм: сплошной синий фон поверх контейнера формы ===== */
 .ormas-form-overlay {
 	align-items: center;
-	background: #2d265f;
+	background: var(--ormas-overlay-bg, #2d265f);
 	border-radius: inherit;
 	box-sizing: border-box;
 	bottom: 0;
@@ -13381,10 +13381,10 @@ form.ormas-form {
 
 .ormas-form-overlay__close {
 	align-items: center;
-	background: rgba(255, 255, 255, .12);
+	background: var(--ormas-overlay-close-bg, rgba(255, 255, 255, .12));
 	border: 0;
 	border-radius: 50%;
-	color: #fff;
+	color: var(--ormas-overlay-fg, #fff);
 	cursor: pointer;
 	display: flex;
 	height: 48px;
@@ -13398,11 +13398,11 @@ form.ormas-form {
 }
 
 .ormas-form-overlay__close:hover {
-	background: rgba(255, 255, 255, .24);
+	background: var(--ormas-overlay-close-hover-bg, rgba(255, 255, 255, .24));
 }
 
 .ormas-form-overlay__close:focus-visible {
-	outline: 3px solid #fff;
+	outline: 3px solid var(--ormas-overlay-fg, #fff);
 	outline-offset: 3px;
 }
 
@@ -13436,7 +13436,7 @@ form.ormas-form {
 }
 
 .ormas-form-overlay__title {
-	color: #fff;
+	color: var(--ormas-overlay-fg, #fff);
 	font-size: clamp(24px, 2.4vw, 34px);
 	font-weight: 700;
 	letter-spacing: -.01em;
@@ -13447,7 +13447,8 @@ form.ormas-form {
 }
 
 .ormas-form-overlay__text {
-	color: rgba(255, 255, 255, .80);
+	color: var(--ormas-overlay-fg, #fff);
+	opacity: .78;
 	font-size: clamp(15px, 1.2vw, 18px);
 	line-height: 1.55;
 	margin: clamp(10px, 1.2vw, 16px) 0 0;
@@ -13462,7 +13463,7 @@ form.ormas-form {
 
 .ormas-spinner__track,
 .ormas-spinner__arc {
-	stroke: #fff;
+	stroke: var(--ormas-overlay-fg, #fff);
 }
 
 .ormas-spinner__track {
@@ -13484,6 +13485,19 @@ form.ormas-form {
    чтобы не было второго сообщения «Спасибо» над статусом. Место сохраняется. */
 .poopup.ormas-popup-overlay-active > :not(.ormas-form):not(.ormas-form-overlay) {
 	visibility: hidden !important;
+}
+
+/* Светлые контейнеры (форма «Нужна помощь?» на странице цен): используем
+   палитру самой формы — светло-лавандовый фон и фиолетовый контент. */
+.ormas-form-overlay--light {
+	--ormas-overlay-fg: #2e1464;
+	--ormas-overlay-close-bg: rgba(46, 20, 100, .08);
+	--ormas-overlay-close-hover-bg: rgba(46, 20, 100, .16);
+}
+
+.ormas-form-overlay--light .ormas-form-overlay__text {
+	color: #2e1464;
+	opacity: .72;
 }
 
 /* Узкие контейнеры (форма в футере, фиксированная форма на странице цен):
