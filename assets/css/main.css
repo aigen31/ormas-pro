@@ -13308,3 +13308,31 @@ form {
         margin: 15px 0 20px;
     }
 }
+
+/* ===== Формы: общий хук для аналитики/Директа ===== */
+/* Класс ormas-form ставится на все формы сайта (в разметке + JS-фолбэк). */
+form.ormas-form {
+	/* зарезервировано: стили форм не меняются, класс нужен только как селектор */
+}
+
+/* Отступ между чекбоксом согласия и его подписью */
+.site-checkbox label {
+	column-gap: 16px;
+}
+
+.site-checkbox__checkbox {
+	margin-right: 0;
+}
+
+/* Страницы услуг: телефон в форме «Записаться на бесплатную консультацию»
+   занимает всю ширину, как остальные поля (intl-tel-input оборачивает input в .iti) */
+.neuropsychology-form .consultation__input-wrapper > .iti {
+	margin-bottom: 16px;
+	max-width: 100%;
+	width: 100%;
+}
+
+.neuropsychology-form .consultation__input-wrapper > .iti .consultation__inputs-input {
+	margin-bottom: 0;
+	width: 100%;
+}

@@ -20,7 +20,7 @@
 
             </div>
         </div>
-        <form method="POST" class="site-inputs consultation__inputs">
+        <form method="POST" class="ormas-form site-inputs consultation__inputs">
             <div class="consultation__input-wrapper">
                 <input type="text" placeholder="Ваше имя" class="site-input consultation__inputs-input" name="firstname">
                 <input type="email" placeholder="Email" class="site-input consultation__inputs-input" name="email">

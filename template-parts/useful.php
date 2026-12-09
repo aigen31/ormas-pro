@@ -30,7 +30,7 @@
 				<img class="useful__image" src="<?php echo esc_url($image['url']); ?>" alt="<?php echo esc_url($image['alt']); ?>" width="465" height="448" loading="lazy">
 			<?php endif; ?>
 		</div>
-		<form action="" method="POST" class="useful__right useful-main-form">
+		<form action="" method="POST" class="ormas-form useful__right useful-main-form">
 			<input type="hidden" name="action" value="custom_form_submit">
 			<?php wp_nonce_field('custom_form'); ?>
 			<div class="useful__right-title"><?php echo $material_title; ?></div>

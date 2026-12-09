@@ -25,7 +25,7 @@ if (!empty($materials)) :
 						<?php endif; ?>
 					</div>
 
-					<form method="POST" class="form-help-book useful__right" enctype="multipart/form-data">
+					<form method="POST" class="ormas-form form-help-book useful__right" enctype="multipart/form-data">
 						<input type="hidden" name="action" value="custom_form_submit">
 						<?php wp_nonce_field('custom_form'); ?>
 						<div class="useful__right-title"><?php echo esc_html($material['material_title']) ?></div>

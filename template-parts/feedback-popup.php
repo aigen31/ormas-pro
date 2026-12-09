@@ -6,7 +6,7 @@
   <div class="poopup__title">Записаться</div>
   <div class="poopup__description">Оставьте ваши контактные данные, и наш администратор вскоре с Вами свяжется!
   </div>
-  <form method="POST" class="site-inputs how-work__inputs poopup__inputs">
+  <form method="POST" class="ormas-form site-inputs how-work__inputs poopup__inputs">
     <input type="hidden" name="action" value="custom_form_submit">
     <?php wp_nonce_field('custom_form'); ?>
     <input type="text" placeholder="Ваше имя" class="site-input poopup__inputs-input" name="firstname">

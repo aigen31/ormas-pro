@@ -20,7 +20,7 @@
 					<div class="poopup__description">Наш администратор вскоре с Вами свяжется!</div>
 				</div>
 				<div class="reviews__top-line-column-title">Остались вопросы?</div>
-				<form method="POST" class="site-inputs reviews__top-line-column-inputs-material">
+				<form method="POST" class="ormas-form site-inputs reviews__top-line-column-inputs-material">
 					<input type="hidden" name="action" value="custom_form_submit">
 					<?php wp_nonce_field('custom_form'); ?>
 					<input type="text" placeholder="Ваше имя" class="site-input reviews__top-line-column-inputs-input" name="firstname">

@@ -19,6 +19,17 @@ function ormasFormData(form) {
 
 jQuery(document).ready(function ($) {
 
+	// Единый CSS-класс на всех формах сайта — стабильный хук для Директа/аналитики.
+	function ormasMarkForms() {
+		document.querySelectorAll('form:not(.ormas-form)').forEach(function (form) {
+			form.classList.add('ormas-form');
+		});
+	}
+	ormasMarkForms();
+	if (window.MutationObserver) {
+		new MutationObserver(ormasMarkForms).observe(document.body, { childList: true, subtree: true });
+	}
+
 	function chechCaptcha(form) {
 		var smartCaptchas = document.querySelectorAll('.smart-captcha');
 		var indexCaptcha = Array.from(smartCaptchas).findIndex(captcha => {
