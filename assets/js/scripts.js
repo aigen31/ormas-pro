@@ -45,9 +45,13 @@ function ormasFormSending(form, active) {
 		// обработчику его состояние.
 		if (!form._ormasSendingState) {
 			var computedDisplay = getComputedStyle(form).display;
+			var formRect = form.getBoundingClientRect();
 			form._ormasSendingState = {
 				prevInlineDisplay: form.style.display,
+				prevInlineMinHeight: form.style.minHeight,
+				prevInlineHeight: form.style.height,
 				display: (!computedDisplay || computedDisplay === 'none') ? 'block' : computedDisplay,
+				height: Math.round(formRect.height),
 				handlerInline: null,
 				startedAt: Date.now(),
 				minDuration: 700,
@@ -57,6 +61,10 @@ function ormasFormSending(form, active) {
 			};
 			var state = form._ormasSendingState;
 			form.style.setProperty('display', state.display, 'important');
+			if (state.height > 0) {
+				form.style.setProperty('min-height', state.height + 'px', 'important');
+				form.style.setProperty('height', state.height + 'px', 'important');
+			}
 
 			var enforceFormVisible = function () {
 				if (!form.classList.contains('ormas-form--sending')) return;
@@ -105,6 +113,8 @@ function ormasFormSending(form, active) {
 		} else {
 			form.style.display = state.prevInlineDisplay;
 		}
+		form.style.minHeight = state.prevInlineMinHeight;
+		form.style.height = state.prevInlineHeight;
 		delete form._ormasSendingState;
 	}
 

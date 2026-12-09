@@ -13343,31 +13343,39 @@ form.ormas-form {
 	position: relative;
 }
 
-.ormas-form.ormas-form--sending > :not(.ormas-form__progress) {
+.ormas-form.ormas-form--sending > :not(.ormas-form__progress),
+.ormas-form.ormas-form--sending > :not(.ormas-form__progress) * {
 	visibility: hidden !important;
 }
 
 .ormas-form__progress {
 	align-items: center;
-	color: var(--coral-400, #fc5130);
+	color: #fff;
 	display: flex;
+	height: 100%;
 	inset: 0;
 	justify-content: center;
+	left: 0;
+	margin: 0;
+	padding: 0;
 	pointer-events: none;
 	position: absolute;
+	top: 0;
+	width: 100%;
 	z-index: 5;
 }
 
 .ormas-spinner {
 	animation: ormas-spinner-rotate .9s linear infinite;
 	display: block;
+	filter: drop-shadow(0 1px 2px rgba(16, 12, 45, .35));
 	height: 44px;
 	width: 44px;
 }
 
 .ormas-spinner__track,
 .ormas-spinner__arc {
-	stroke: var(--coral-400, #fc5130);
+	stroke: #fff;
 }
 
 .ormas-spinner__track {
