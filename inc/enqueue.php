@@ -49,6 +49,33 @@ function ormas_pro_enqueue_assets()
     wp_enqueue_script('ormas-pro-jquery-magnific-popup', get_template_directory_uri() . '/assets/js/jquery.magnific-popup.min.js', array('jquery'), ormas_pro_asset_version('/assets/js/jquery.magnific-popup.min.js'), true);
     wp_enqueue_script('ormas-pro-imask', get_template_directory_uri() . '/assets/js/imask.min.js', array(), ormas_pro_asset_version('/assets/js/imask.min.js'), true);
 
+    // Cookie consent: баннер и активация аналитики/маркетинга только после согласия.
+    wp_enqueue_style(
+        'ormas-cookie-consent',
+        get_template_directory_uri() . '/assets/css/cookie-consent.css',
+        array('ormas-pro-style'),
+        ormas_pro_asset_version('/assets/css/cookie-consent.css')
+    );
+    wp_enqueue_script(
+        'ormas-cookie-consent',
+        get_template_directory_uri() . '/assets/js/cookie-consent.js',
+        array(),
+        ormas_pro_asset_version('/assets/js/cookie-consent.js'),
+        true
+    );
+
+    $cookie_policy_url = function_exists('get_privacy_policy_url') ? get_privacy_policy_url() : '';
+    if (! $cookie_policy_url) {
+        $cookie_policy_url = home_url('/agreement/');
+    }
+    wp_localize_script('ormas-cookie-consent', 'ormasCookieConsent', [
+        'version'     => '1.0',
+        'cookieName'  => 'ormas_cookie_consent',
+        'expiresDays' => 180,
+        'policyUrl'   => $cookie_policy_url,
+        'policyLabel' => 'Политика конфиденциальности',
+    ]);
+
     // Dev-режим проверки форм (без капчи для администраторов).
     wp_localize_script('ormas-pro-script', 'ormasFormSettings', [
         'devMode' => function_exists('ormas_forms_dev_mode') ? (bool) ormas_forms_dev_mode() : false,

@@ -124,6 +124,8 @@
 				'menu_id'         => '',
 			]); ?>
 
+			<button type="button" class="footer__cookie-settings" data-cookie-settings>Настройки cookie</button>
+
 			<div class="footer__bottom-line-social">
 				<div class="social">
 					<?php if (carbon_get_theme_option('options_vk')) : ?>

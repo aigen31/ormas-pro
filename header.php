@@ -17,7 +17,8 @@
 			H.className = H.className.replace(/\bno-js\b/, 'js')
 		})(document.documentElement)
 	</script>
-	<script type="text/javascript">
+	<!-- Аналитика подключается только после согласия (cookie-баннер). -->
+	<script type="text/plain" data-ormas-consent="analytics">
 		(function(m, e, t, r, i, k, a) {
 			m[i] = m[i] || function() {
 				(m[i].a = m[i].a || []).push(arguments)
@@ -34,8 +35,8 @@
 			webvisor: true
 		});
 	</script>
-	<!-- Google Tag Manager -->
-	<script>
+	<!-- Google Tag Manager: только после согласия на маркетинг. -->
+	<script type="text/plain" data-ormas-consent="marketing">
 		(function(w, d, s, l, i) {
 			w[l] = w[l] || [];
 			w[l].push({

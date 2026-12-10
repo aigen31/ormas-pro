@@ -173,3 +173,11 @@ Troubleshooting «Произошла ошибка при отправке»:
 - на включённый режим в админке висит предупреждение — не забудьте выключить его на бою.
 
 На тестовом сайте режим уже включён; на проде включать только осознанно и на время проверки.
+
+## Cookie consent
+
+- Баннер: `assets/css/cookie-consent.css` + `assets/js/cookie-consent.js`, подключается глобально из `inc/enqueue.php`.
+- Выбор хранится в cookie `ormas_cookie_consent` (180 дней, версия `1.0`, SameSite=Lax). При изменении текста/категорий поднимите `version` в `wp_localize_script('ormas-cookie-consent', ...)`.
+- Аналитика и маркетинг заблокированы до согласия: в `header.php` скрипты Яндекс.Метрики и Google Tag Manager имеют `type="text/plain" data-ormas-consent="analytics|marketing"` и активируются только после выбора.
+- «Настроить cookie» — постоянная кнопка в футере (`footer.php`, `data-cookie-settings`), открывает настройки повторно.
+- Проверка: без согласия в сети не должно быть запросов к `mc.yandex.ru/metrika/tag.js` и `googletagmanager.com`; после «Принять все» загружаются оба, после «Отклонить» — ни один.
