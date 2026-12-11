@@ -5,8 +5,6 @@
 	if (!card) return;
 
 	var video = card.querySelector('video');
-	if (!video) return;
-
 	var playButton = card.querySelector('[data-video-toggle]');
 	var muteButton = card.querySelector('[data-video-mute]');
 	var expandButton = card.querySelector('[data-video-expand]');
@@ -16,6 +14,7 @@
 	var expanded = false;
 
 	function setPlaying(playing) {
+		if (!video) return;
 		card.classList.toggle('is-playing', playing);
 		card.classList.toggle('is-paused', !playing);
 		if (playButton) {
@@ -24,6 +23,7 @@
 	}
 
 	function setMuted(muted) {
+		if (!video) return;
 		video.muted = muted;
 		card.classList.toggle('is-muted', muted);
 		if (muteButton) {
@@ -44,34 +44,6 @@
 		if (status) status.textContent = text;
 	}
 
-	if (reduceMotion) {
-		video.autoplay = false;
-		video.removeAttribute('autoplay');
-		video.pause();
-		setPlaying(false);
-	}
-
-	if (playButton) {
-		playButton.addEventListener('click', function () {
-			if (video.paused) {
-				var promise = video.play();
-				if (promise && promise.catch) {
-					promise.catch(function () {
-						setStatus('Не удалось запустить видео');
-					});
-				}
-			} else {
-				video.pause();
-			}
-		});
-	}
-
-	if (muteButton) {
-		muteButton.addEventListener('click', function () {
-			setMuted(!video.muted);
-		});
-	}
-
 	if (expandButton) {
 		expandButton.addEventListener('click', function () {
 			setExpanded(!expanded);
@@ -80,34 +52,65 @@
 
 	if (closeButton) {
 		closeButton.addEventListener('click', function () {
-			video.pause();
+			if (video) video.pause();
 			card.hidden = true;
 			closeButton.blur();
 		});
 	}
 
-	video.addEventListener('play', function () {
-		setPlaying(true);
-		setStatus('');
-	});
-	video.addEventListener('pause', function () {
-		setPlaying(false);
-	});
-	video.addEventListener('error', function () {
-		card.hidden = true;
-	});
+	if (video) {
+		if (reduceMotion) {
+			video.autoplay = false;
+			video.removeAttribute('autoplay');
+			video.pause();
+			setPlaying(false);
+		}
 
-	setMuted(video.muted);
-	setPlaying(!video.paused);
-	setExpanded(false);
-
-	if (video.paused && !reduceMotion) {
-		var autoPlay = video.play();
-		if (autoPlay && autoPlay.catch) {
-			autoPlay.catch(function () {
-				setPlaying(false);
-				setStatus('Нажмите, чтобы включить видео');
+		if (playButton) {
+			playButton.addEventListener('click', function () {
+				if (video.paused) {
+					var promise = video.play();
+					if (promise && promise.catch) {
+						promise.catch(function () {
+							setStatus('Не удалось запустить видео');
+						});
+					}
+				} else {
+					video.pause();
+				}
 			});
 		}
+
+		if (muteButton) {
+			muteButton.addEventListener('click', function () {
+				setMuted(!video.muted);
+			});
+		}
+
+		video.addEventListener('play', function () {
+			setPlaying(true);
+			setStatus('');
+		});
+		video.addEventListener('pause', function () {
+			setPlaying(false);
+		});
+		video.addEventListener('error', function () {
+			card.hidden = true;
+		});
+
+		setMuted(video.muted);
+		setPlaying(!video.paused);
+
+		if (video.paused && !reduceMotion) {
+			var autoPlay = video.play();
+			if (autoPlay && autoPlay.catch) {
+				autoPlay.catch(function () {
+					setPlaying(false);
+					setStatus('Нажмите, чтобы включить видео');
+				});
+			}
+		}
 	}
+
+	setExpanded(false);
 })();

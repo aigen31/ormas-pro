@@ -25,6 +25,19 @@
   width: 100%;
 }
 
+.specialist-video__iframe {
+  border: 0;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+  background: #000;
+}
+
+.specialist-video--embed .specialist-video__overlay--bottom {
+  justify-content: flex-end;
+}
+
 .specialist-video__overlay {
   align-items: center;
   display: flex;

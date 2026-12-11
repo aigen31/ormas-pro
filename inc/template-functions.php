@@ -109,3 +109,65 @@ function the_page_title()
 		echo 'Заголовок';
 	}
 }
+
+/**
+ * Build a Rutube embed URL from a public Rutube video link.
+ *
+ * Accepts links like:
+ * - https://rutube.ru/video/<id>/
+ * - https://rutube.ru/play/embed/<id>/
+ * - https://rutube.ru/embed/<id>/
+ * - https://rutube.ru/shorts/<id>/
+ *
+ * @param string $url Rutube page URL.
+ * @return string Embed URL or empty string when the link is not a Rutube video.
+ */
+function ormas_get_rutube_embed_url($url)
+{
+	$url = trim((string) $url);
+	if ($url === '') {
+		return '';
+	}
+
+	$parts = wp_parse_url($url);
+	if (empty($parts['host'])) {
+		return '';
+	}
+
+	$host = strtolower($parts['host']);
+	$allowed_hosts = ['rutube.ru', 'www.rutube.ru', 'm.rutube.ru'];
+	if (! in_array($host, $allowed_hosts, true)) {
+		return '';
+	}
+
+	$path = isset($parts['path']) ? trim($parts['path'], '/') : '';
+	$segments = array_values(array_filter(explode('/', $path), 'strlen'));
+	if (empty($segments)) {
+		return '';
+	}
+
+	$id = '';
+	if ($segments[0] === 'play' && isset($segments[1], $segments[2]) && $segments[1] === 'embed') {
+		$id = $segments[2];
+	} elseif ($segments[0] === 'video' && isset($segments[1], $segments[2]) && $segments[1] === 'private') {
+		$id = $segments[2];
+	} elseif (in_array($segments[0], ['video', 'embed', 'shorts'], true) && isset($segments[1])) {
+		$id = $segments[1];
+	}
+
+	if (! preg_match('/^[A-Za-z0-9_-]{8,64}$/', $id)) {
+		return '';
+	}
+
+	$embed = 'https://rutube.ru/play/embed/' . $id;
+
+	// Private Rutube links carry an access token in the "p" query parameter.
+	if (! empty($parts['query'])) {
+		parse_str($parts['query'], $query);
+		if (! empty($query['p']) && is_string($query['p'])) {
+			$embed .= '?p=' . rawurlencode($query['p']);
+		}
+	}
+
+	return $embed;
+}

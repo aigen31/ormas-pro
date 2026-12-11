@@ -10,10 +10,14 @@ Container::make('post_meta', 'Специалисты')
     Field::make('text', 'specialist_position', 'Должность')->set_width(20),
     Field::make('text', 'specialist_education', 'Образование')->set_width(20),
     Field::make('separator', 'specialist_video_separator', 'Видеовизитка'),
-    Field::make('file', 'specialist_video', 'Видеовизитка (вертикальное видео)')
+    Field::make('file', 'specialist_video', 'Видеовизитка (файл)')
       ->set_type('video')
       ->set_value_type('id')
-      ->set_help_text('MP4/WebM, вертикальное 9:16. На десктопе и планшете карточка закреплена в правом нижнем углу, на мобильном — встроена в страницу специалиста. Если поле пустое, ничего не выводится.')
+      ->set_help_text('MP4/WebM, вертикальное 9:16. Используется, если ниже не заполнена ссылка Rutube. На десктопе и планшете карточка закреплена в правом нижнем углу, на мобильном — встроена в страницу специалиста.')
+      ->set_width(100),
+    Field::make('text', 'specialist_video_rutube', 'Видеовизитка (ссылка Rutube)')
+      ->set_attribute('placeholder', 'https://rutube.ru/video/...')
+      ->set_help_text('Вставьте ссылку на видео Rutube. Если поле заполнено, оно заменяет загруженный файл. Чтобы вернуться к файлу, очистите это поле.')
       ->set_width(100),
     Field::make('separator', 'certificates_separator', 'Сертификаты'),
     Field::make('media_gallery', 'certificates_specialist', 'Список сертификатов'),
