@@ -73,27 +73,37 @@ echo '<script type="application/ld+json">' . wp_json_encode($person_schema, JSON
                 $specialist_video_mime = $specialist_video_mime ? $specialist_video_mime : 'video/mp4';
                 if ($specialist_video_url) :
                 ?>
-                <aside class="specialist-video" data-specialist-video aria-label="Видеовизитка специалиста">
+                <aside class="specialist-video is-muted" data-specialist-video aria-label="Видеовизитка специалиста">
                     <div class="specialist-video__card">
-                        <div class="specialist-video__head">
-                            <p class="specialist-video__title">Видеовизитка</p>
-                            <button type="button" class="specialist-video__close" data-video-close aria-label="Закрыть видеовизитку">
-                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>
-                            </button>
-                        </div>
                         <div class="specialist-video__media">
-                            <video class="specialist-video__video" muted loop playsinline autoplay preload="metadata"<?php if (!empty($image['url'])) : ?> poster="<?php echo esc_url($image['url']); ?>"<?php endif; ?>>
+                            <video class="specialist-video__video" muted loop playsinline autoplay preload="metadata" aria-label="Видеовизитка специалиста"<?php if (!empty($image['url'])) : ?> poster="<?php echo esc_url($image['url']); ?>"<?php endif; ?>>
                                 <source src="<?php echo esc_url($specialist_video_url); ?>" type="<?php echo esc_attr($specialist_video_mime); ?>">
                                 Ваш браузер не поддерживает видео.
                             </video>
+
+                            <div class="specialist-video__overlay specialist-video__overlay--top">
+                                <p class="specialist-video__title">Видеовизитка</p>
+                                <button type="button" class="specialist-video__control" data-video-close aria-label="Закрыть видеовизитку">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>
+                                </button>
+                            </div>
+
                             <button type="button" class="specialist-video__play" data-video-toggle aria-label="Поставить видео на паузу">
                                 <svg class="specialist-video__icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
                                 <svg class="specialist-video__icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
                             </button>
-                        </div>
-                        <div class="specialist-video__controls">
-                            <button type="button" class="specialist-video__mute" data-video-mute aria-label="Включить звук видео">Включить звук</button>
-                            <span class="specialist-video__status" data-video-status aria-live="polite"></span>
+
+                            <div class="specialist-video__overlay specialist-video__overlay--bottom">
+                                <span class="specialist-video__status" data-video-status aria-live="polite"></span>
+                                <button type="button" class="specialist-video__control" data-video-mute aria-label="Включить звук видео">
+                                    <svg class="specialist-video__icon-muted" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 5V4L8 9H4Z"/><path d="m16 9 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+                                    <svg class="specialist-video__icon-sound" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 5V4L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+                                </button>
+                                <button type="button" class="specialist-video__control" data-video-expand aria-label="Увеличить видео" aria-expanded="false">
+                                    <svg class="specialist-video__icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5v2H6v3H4Z"/><path d="M20 9V4h-5v2h3v3h2Z"/><path d="M4 15v5h5v-2H6v-3H4Z"/><path d="M20 15v5h-5v-2h3v-3h2Z"/></svg>
+                                    <svg class="specialist-video__icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4V7h3V4h2Z"/><path d="M15 4v5h5V7h-3V4h-2Z"/><path d="M9 20v-5H4v2h3v3h2Z"/><path d="M15 20v-5h5v2h-3v3h-2Z"/></svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </aside>

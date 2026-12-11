@@ -9,9 +9,11 @@
 
 	var playButton = card.querySelector('[data-video-toggle]');
 	var muteButton = card.querySelector('[data-video-mute]');
+	var expandButton = card.querySelector('[data-video-expand]');
 	var closeButton = card.querySelector('[data-video-close]');
 	var status = card.querySelector('[data-video-status]');
 	var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var expanded = false;
 
 	function setPlaying(playing) {
 		card.classList.toggle('is-playing', playing);
@@ -23,9 +25,18 @@
 
 	function setMuted(muted) {
 		video.muted = muted;
+		card.classList.toggle('is-muted', muted);
 		if (muteButton) {
-			muteButton.textContent = muted ? 'Включить звук' : 'Выключить звук';
 			muteButton.setAttribute('aria-label', muted ? 'Включить звук видео' : 'Выключить звук видео');
+		}
+	}
+
+	function setExpanded(next) {
+		expanded = next;
+		card.classList.toggle('is-expanded', expanded);
+		if (expandButton) {
+			expandButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+			expandButton.setAttribute('aria-label', expanded ? 'Уменьшить видео' : 'Увеличить видео');
 		}
 	}
 
@@ -61,6 +72,12 @@
 		});
 	}
 
+	if (expandButton) {
+		expandButton.addEventListener('click', function () {
+			setExpanded(!expanded);
+		});
+	}
+
 	if (closeButton) {
 		closeButton.addEventListener('click', function () {
 			video.pause();
@@ -82,6 +99,7 @@
 
 	setMuted(video.muted);
 	setPlaying(!video.paused);
+	setExpanded(false);
 
 	if (video.paused && !reduceMotion) {
 		var autoPlay = video.play();
