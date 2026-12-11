@@ -64,6 +64,23 @@ function ormas_pro_enqueue_assets()
         true
     );
 
+    // Видеовизитка на странице специалиста.
+    if (is_singular('team')) {
+        wp_enqueue_style(
+            'ormas-specialist-video',
+            get_template_directory_uri() . '/assets/css/specialist-video.css',
+            array('ormas-pro-style'),
+            ormas_pro_asset_version('/assets/css/specialist-video.css')
+        );
+        wp_enqueue_script(
+            'ormas-specialist-video',
+            get_template_directory_uri() . '/assets/js/specialist-video.js',
+            array(),
+            ormas_pro_asset_version('/assets/js/specialist-video.js'),
+            true
+        );
+    }
+
     $cookie_policy_url = function_exists('get_privacy_policy_url') ? get_privacy_policy_url() : '';
     if (! $cookie_policy_url) {
         $cookie_policy_url = home_url('/agreement/');

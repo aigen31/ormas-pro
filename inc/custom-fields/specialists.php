@@ -9,6 +9,12 @@ Container::make('post_meta', 'Специалисты')
     Field::make('image', 'specialist_photo', 'Фото')->set_type('image')->set_width(20),
     Field::make('text', 'specialist_position', 'Должность')->set_width(20),
     Field::make('text', 'specialist_education', 'Образование')->set_width(20),
+    Field::make('separator', 'specialist_video_separator', 'Видеовизитка'),
+    Field::make('file', 'specialist_video', 'Видеовизитка (вертикальное видео)')
+      ->set_type('video')
+      ->set_value_type('id')
+      ->set_help_text('MP4/WebM, вертикальное 9:16. На десктопе и планшете карточка закреплена в правом нижнем углу, на мобильном — встроена в страницу специалиста. Если поле пустое, ничего не выводится.')
+      ->set_width(100),
     Field::make('separator', 'certificates_separator', 'Сертификаты'),
     Field::make('media_gallery', 'certificates_specialist', 'Список сертификатов'),
     Field::make('textarea', 'specialist_description', 'Описание')->set_width(100),

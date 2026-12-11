@@ -217,6 +217,20 @@
 		return root;
 	}
 
+	function syncBannerLayout() {
+		if (!banner) return;
+
+		var visible = banner.classList.contains('is-visible');
+		document.body.classList.toggle('ormas-cookie-open', visible);
+
+		if (visible) {
+			var height = Math.ceil(banner.getBoundingClientRect().height);
+			document.documentElement.style.setProperty('--ormas-cookie-banner-height', height + 'px');
+		} else {
+			document.documentElement.style.removeProperty('--ormas-cookie-banner-height');
+		}
+	}
+
 	function showBanner(mode) {
 		if (!banner) banner = buildBanner();
 
@@ -230,6 +244,7 @@
 		if (marketingInput) marketingInput.checked = consent ? consent.marketing : false;
 
 		banner.classList.add('is-visible');
+		syncBannerLayout();
 
 		if (mode === 'settings') {
 			var firstToggle = settingsPanel.querySelector('input:not([disabled])');
@@ -242,6 +257,7 @@
 		banner.classList.remove('is-visible');
 		settingsPanel.hidden = true;
 		banner.querySelector('.ormas-cookie__inner').hidden = false;
+		syncBannerLayout();
 	}
 
 	function commit(state) {
@@ -287,6 +303,8 @@
 				showBanner('settings');
 			});
 		});
+
+		window.addEventListener('resize', syncBannerLayout);
 
 		document.addEventListener('keydown', function (event) {
 			if (event.key !== 'Escape' && event.keyCode !== 27) return;

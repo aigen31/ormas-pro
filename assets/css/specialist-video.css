@@ -1,0 +1,219 @@
+/* =========================================================
+   Видеовизитка специалиста
+   ========================================================= */
+.specialist-video {
+  margin: 0;
+}
+
+.specialist-video__card {
+  background: #2e1464;
+  border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(16, 12, 60, .28);
+  color: #fff;
+  overflow: hidden;
+}
+
+.specialist-video__head {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 10px 8px 16px;
+}
+
+.specialist-video .specialist-video__title {
+  color: #fff;
+  font-family: 'Nunito', 'ProximaNova', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  line-height: 20px;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.specialist-video__close {
+  align-items: center;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  transition: background-color .15s ease, border-color .15s ease;
+  width: 44px;
+}
+
+.specialist-video__close:hover {
+  background: rgba(255, 255, 255, .14);
+  border-color: rgba(255, 255, 255, .6);
+}
+
+.specialist-video__close:focus-visible {
+  outline: 3px solid #fc5130;
+  outline-offset: 3px;
+}
+
+.specialist-video__close svg {
+  display: block;
+  fill: currentColor;
+  height: 14px;
+  width: 14px;
+}
+
+.specialist-video__media {
+  aspect-ratio: 9 / 16;
+  background: #080434;
+  position: relative;
+}
+
+.specialist-video__video {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.specialist-video__play {
+  align-items: center;
+  background: #fc5130;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  height: 56px;
+  justify-content: center;
+  left: 50%;
+  padding: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: background-color .15s ease, opacity .15s ease;
+  width: 56px;
+  z-index: 2;
+}
+
+.specialist-video__play:hover {
+  background: #e6401f;
+}
+
+.specialist-video__play:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.specialist-video__play svg {
+  display: block;
+  fill: currentColor;
+  height: 22px;
+  width: 22px;
+}
+
+.specialist-video__icon-pause,
+.specialist-video.is-paused .specialist-video__icon-play {
+  display: none;
+}
+
+.specialist-video.is-paused .specialist-video__icon-pause {
+  display: block;
+}
+
+.specialist-video.is-playing .specialist-video__icon-play {
+  display: none;
+}
+
+.specialist-video__controls {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 8px 10px 12px 16px;
+}
+
+.specialist-video__mute {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, .82);
+  cursor: pointer;
+  font-family: 'Nunito', 'ProximaNova', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  padding: 8px 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.specialist-video__mute:hover {
+  color: #fff;
+}
+
+.specialist-video__mute:focus-visible {
+  outline: 2px solid #fc5130;
+  outline-offset: 2px;
+}
+
+.specialist-video__status {
+  color: rgba(255, 255, 255, .55);
+  font-family: 'Nunito', 'ProximaNova', Arial, sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.specialist-video[hidden] {
+  display: none !important;
+}
+
+/* Десктоп и планшет: карточка закреплена справа снизу */
+@media screen and (min-width: 601px) {
+  .specialist-video {
+    bottom: 24px;
+    position: fixed;
+    right: 24px;
+    width: min(250px, 21vw);
+    z-index: 9990;
+  }
+
+  /* Пока открыт cookie-баннер, поднимаем карточку над ним */
+  body.ormas-cookie-open .specialist-video {
+    bottom: calc(24px + var(--ormas-cookie-banner-height, 120px) + 16px);
+  }
+}
+
+@media screen and (min-width: 601px) and (max-width: 1100px) {
+  .specialist-video {
+    bottom: 16px;
+    right: 16px;
+    width: 210px;
+  }
+
+  body.ormas-cookie-open .specialist-video {
+    bottom: calc(16px + var(--ormas-cookie-banner-height, 160px) + 12px);
+  }
+}
+
+/* Мобилка: карточка встроена в шаблон специалиста */
+@media screen and (max-width: 600px) {
+  .specialist-video {
+    margin: 24px auto 8px;
+    max-width: 320px;
+    width: 100%;
+  }
+
+  .specialist-video__media {
+    aspect-ratio: 9 / 16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specialist-video__play,
+  .specialist-video__close,
+  .specialist-video__mute {
+    transition: none;
+  }
+}

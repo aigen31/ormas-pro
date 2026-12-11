@@ -4,6 +4,7 @@
 $specialist = get_carbon_page_meta(get_the_ID(), [
 	'specialist_photo',
 	'specialist_position',
+	'specialist_video',
 	'specialist_description',
 	'specialist_education',
 	'specialist_specialization',
@@ -57,6 +58,46 @@ echo '<script type="application/ld+json">' . wp_json_encode($person_schema, JSON
                 <div class="party__list-item-text-status">
                     <?php echo $specialist_position; ?>
                 </div>
+                <?php
+                $specialist_video_url = '';
+                $specialist_video_mime = '';
+                if (!empty($specialist_video)) {
+                    if (is_numeric($specialist_video)) {
+                        $specialist_video_id = (int) $specialist_video;
+                        $specialist_video_url = wp_get_attachment_url($specialist_video_id);
+                        $specialist_video_mime = get_post_mime_type($specialist_video_id);
+                    } elseif (is_string($specialist_video)) {
+                        $specialist_video_url = $specialist_video;
+                    }
+                }
+                $specialist_video_mime = $specialist_video_mime ? $specialist_video_mime : 'video/mp4';
+                if ($specialist_video_url) :
+                ?>
+                <aside class="specialist-video" data-specialist-video aria-label="Видеовизитка специалиста">
+                    <div class="specialist-video__card">
+                        <div class="specialist-video__head">
+                            <p class="specialist-video__title">Видеовизитка</p>
+                            <button type="button" class="specialist-video__close" data-video-close aria-label="Закрыть видеовизитку">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>
+                            </button>
+                        </div>
+                        <div class="specialist-video__media">
+                            <video class="specialist-video__video" muted loop playsinline autoplay preload="metadata"<?php if (!empty($image['url'])) : ?> poster="<?php echo esc_url($image['url']); ?>"<?php endif; ?>>
+                                <source src="<?php echo esc_url($specialist_video_url); ?>" type="<?php echo esc_attr($specialist_video_mime); ?>">
+                                Ваш браузер не поддерживает видео.
+                            </video>
+                            <button type="button" class="specialist-video__play" data-video-toggle aria-label="Поставить видео на паузу">
+                                <svg class="specialist-video__icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+                                <svg class="specialist-video__icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                            </button>
+                        </div>
+                        <div class="specialist-video__controls">
+                            <button type="button" class="specialist-video__mute" data-video-mute aria-label="Включить звук видео">Включить звук</button>
+                            <span class="specialist-video__status" data-video-status aria-live="polite"></span>
+                        </div>
+                    </div>
+                </aside>
+                <?php endif; ?>
                 <div class="party__list-item-text-education">
                     <?php if ($specialist_education) : ?>
                     <div class="party__attributes">
