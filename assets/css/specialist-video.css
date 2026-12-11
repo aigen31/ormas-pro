@@ -89,7 +89,6 @@
 }
 
 .specialist-video__control svg {
-  display: block;
   fill: currentColor;
   height: 17px;
   width: 17px;
@@ -140,7 +139,6 @@
 }
 
 .specialist-video__play svg {
-  display: block;
   fill: currentColor;
   height: 20px;
   width: 20px;
@@ -153,11 +151,17 @@
   display: none;
 }
 
-.specialist-video.is-paused .specialist-video__icon-play {
+.specialist-video__icon-play,
+.specialist-video__icon-muted,
+.specialist-video__icon-expand {
+  display: block;
+}
+
+.specialist-video.is-playing .specialist-video__icon-play {
   display: none;
 }
 
-.specialist-video.is-paused .specialist-video__icon-pause {
+.specialist-video.is-playing .specialist-video__icon-pause {
   display: block;
 }
 
